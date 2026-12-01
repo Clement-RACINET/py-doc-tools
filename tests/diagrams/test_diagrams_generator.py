@@ -193,7 +193,9 @@ def test_generate_class_diagram_docs_missing_roots(tmp_path: Path) -> None:
     code = generate_class_diagram_docs(cfg, Console())
 
     assert code == 0
-    assert "classDiagram" in output.read_text(encoding="utf-8")
+    content = output.read_text(encoding="utf-8")
+    assert "Aucune classe trouvée." in content
+    assert "```mermaid" not in content
 
 
 def test_generate_class_diagram_docs_multiple_roots(tmp_path: Path) -> None:
@@ -275,7 +277,7 @@ class Child(Parent):
 def test_generate_class_diagram_docs_handles_empty_python_file(
     tmp_path: Path,
 ) -> None:
-    """Diagram generator writes a valid Mermaid page even with no classes."""
+    """Diagram generator writes a clear page when there is no class."""
     src = tmp_path / "src"
     src.mkdir()
     _ = (src / "empty.py").write_text("", encoding="utf-8")
@@ -295,7 +297,8 @@ def test_generate_class_diagram_docs_handles_empty_python_file(
     assert code == 0
     content = output.read_text(encoding="utf-8")
     assert "# Empty diagram" in content
-    assert "classDiagram" in content
+    assert "Aucune classe trouvée." in content
+    assert "```mermaid" not in content
 
 
 def test_generate_class_diagram_docs_handles_complex_base_expressions(
@@ -350,3 +353,117 @@ def test_generate_class_diagram_docs_missing_config(tmp_path: Path) -> None:
 
     with pytest.raises(MissingConfigSectionError, match="diagrams"):
         _ = generate_class_diagram_docs(cfg, Console())
+
+
+def _write_classes(
+    path: Path, names: list[str], bases: dict[str, str] | None = None
+) -> None:
+    """Write a module defining the given classes."""
+    bases = bases or {}
+    lines: list[str] = []
+    for name in names:
+        parent = f"({bases[name]})" if name in bases else ""
+        lines.append(f"class {name}{parent}:\n    pass\n")
+    _ = path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def test_generate_class_diagram_docs_splits_big_projects(tmp_path: Path) -> None:
+    """Folders are split into sub-pages when there are too many classes."""
+    src = tmp_path / "src"
+    (src / "a").mkdir(parents=True)
+    (src / "b").mkdir()
+    _write_classes(src / "a" / "m.py", [f"A{i}" for i in range(25)])
+    _write_classes(src / "b" / "m.py", [f"B{i}" for i in range(25)])
+
+    output = tmp_path / "docs" / "classes.md"
+    cfg = _base_config(
+        tmp_path,
+        _make_diagrams_config(output_file=output, scan_roots=[src]),
+    )
+
+    assert generate_class_diagram_docs(cfg, Console()) == 0
+
+    root = output.read_text(encoding="utf-8")
+    sub_a = tmp_path / "docs" / "classes" / "a" / "index.md"
+    sub_b = tmp_path / "docs" / "classes" / "b" / "index.md"
+
+    assert sub_a.exists()
+    assert sub_b.exists()
+    assert "classes/a/index.md" in root
+    assert "classes/b/index.md" in root
+    assert "## Diagramme global" in root
+
+    sub_content = sub_a.read_text(encoding="utf-8")
+    assert "← Retour à" in sub_content
+    assert "```mermaid" in sub_content
+    assert "class A0" in sub_content
+    assert "class B0" not in sub_content
+
+
+def test_generate_class_diagram_docs_shows_external_bases(tmp_path: Path) -> None:
+    """A parent class located in another folder is shown as an external node."""
+    src = tmp_path / "src"
+    (src / "a").mkdir(parents=True)
+    (src / "b").mkdir()
+    _write_classes(src / "a" / "m.py", [f"A{i}" for i in range(25)] + ["Base"])
+    _write_classes(
+        src / "b" / "m.py",
+        [f"B{i}" for i in range(25)],
+        bases={"B0": "Base"},
+    )
+
+    output = tmp_path / "docs" / "classes.md"
+    cfg = _base_config(
+        tmp_path,
+        _make_diagrams_config(output_file=output, scan_roots=[src]),
+    )
+
+    assert generate_class_diagram_docs(cfg, Console()) == 0
+
+    sub_b = (tmp_path / "docs" / "classes" / "b" / "index.md").read_text(
+        encoding="utf-8",
+    )
+    assert 'class Base["Base (a.m)"]' in sub_b
+    assert "Base <|-- B0" in sub_b
+    assert "cssClass" in sub_b
+
+
+def test_generate_class_diagram_docs_keeps_same_name_classes_apart(
+    tmp_path: Path,
+) -> None:
+    """Two classes with the same name in different modules stay distinct."""
+    src = tmp_path / "src"
+    src.mkdir()
+    _write_classes(src / "a.py", ["Dup"])
+    _write_classes(src / "b.py", ["Dup"])
+
+    output = tmp_path / "docs" / "classes.md"
+    cfg = _base_config(
+        tmp_path,
+        _make_diagrams_config(output_file=output, scan_roots=[src]),
+    )
+
+    assert generate_class_diagram_docs(cfg, Console()) == 0
+
+    content = output.read_text(encoding="utf-8")
+    assert 'class a_Dup["Dup (a)"]' in content
+    assert 'class b_Dup["Dup (b)"]' in content
+
+
+def test_generate_class_diagram_docs_ignores_generic_bases(tmp_path: Path) -> None:
+    """ABC and similar bases are not drawn, library bases like Enum are."""
+    src = tmp_path / "src"
+    src.mkdir()
+    _write_classes(src / "m.py", ["X", "Y"], bases={"X": "ABC", "Y": "Enum"})
+
+    output = tmp_path / "docs" / "classes.md"
+    cfg = _base_config(
+        tmp_path,
+        _make_diagrams_config(output_file=output, scan_roots=[src]),
+    )
+
+    assert generate_class_diagram_docs(cfg, Console()) == 0
+
+    content = output.read_text(encoding="utf-8")
+    assert "ABC" not in content
+    assert "Enum <|-- Y" in content
