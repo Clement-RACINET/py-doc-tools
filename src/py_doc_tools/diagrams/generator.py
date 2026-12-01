@@ -51,8 +51,8 @@ if TYPE_CHECKING:
 DEFAULT_MAX_CLASSES_PER_DIAGRAM = 40
 DEFAULT_GLOBAL_DIAGRAM = True
 DEFAULT_SHOW_EXTERNAL_BASES = True
-DEFAULT_NAV_START_MARKER = "# --- AUTOGEN_DIAGRAMS_START ---"
-DEFAULT_NAV_END_MARKER = "# --- AUTOGEN_DIAGRAMS_END ---"
+DEFAULT_NAV_START_MARKER = "# --- AUTOGEN_DIAGRAMS_CLASSES_START ---"
+DEFAULT_NAV_END_MARKER = "# --- AUTOGEN_DIAGRAMS_CLASSES_END ---"
 
 # Base classes that are never drawn: they would create one central node
 # linked to dozens of classes and make every diagram unreadable.

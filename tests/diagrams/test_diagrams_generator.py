@@ -533,8 +533,8 @@ def test_generate_class_diagram_docs_writes_nav(tmp_path: Path) -> None:
     _write_classes(src / "a" / "m.py", [f"A{i}" for i in range(25)])
     _write_classes(src / "b" / "m.py", [f"B{i}" for i in range(25)])
 
-    marker_start = "      # --- AUTOGEN_DIAGRAMS_START ---"
-    marker_end = "      # --- AUTOGEN_DIAGRAMS_END ---"
+    marker_start = "      # --- AUTOGEN_DIAGRAMS_CLASSES_START ---"
+    marker_end = "      # --- AUTOGEN_DIAGRAMS_CLASSES_END ---"
     mkdocs = tmp_path / "mkdocs.yml"
     _ = mkdocs.write_text(
         "\n".join(["nav:", "  - Classes:", marker_start, marker_end, ""]),
@@ -553,4 +553,4 @@ def test_generate_class_diagram_docs_writes_nav(tmp_path: Path) -> None:
     assert "classes.md" in content
     assert "classes/a/index.md" in content
     assert "classes/b/index.md" in content
-    assert "AUTOGEN_DIAGRAMS_START" in content
+    assert "AUTOGEN_DIAGRAMS_CLASSES_START" in content
