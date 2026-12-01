@@ -38,10 +38,10 @@ def test_inject_issues_in_file_inserts_before_docstring(
     )
 
     issue = DiagnosticIssue(
-        source="MkDocs",
+        source="Zensical",
         code="FALLBACK",
         severity="warning",
-        category="MkDocs",
+        category="Zensical",
         message=(
             "griffe: magellan\\smm\\seeder\\uniform.py:4: "
             "Failed to get 'name: description' pair from 'None.'"
@@ -66,5 +66,5 @@ def test_inject_issues_in_file_inserts_before_docstring(
     _ = ast.parse(updated)
 
     lines = updated.splitlines()
-    assert lines[1].startswith("    # FIXME[py-doc-tools:MkDocs:FALLBACK]")
+    assert lines[1].startswith("    # FIXME[py-doc-tools:Zensical:FALLBACK]")
     assert lines[2].startswith('    """Return a representation.')

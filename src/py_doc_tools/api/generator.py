@@ -60,14 +60,14 @@ class ApiGenerationContext:
 
 
 def generate_api_docs(cfg: DocToolsConfig, console: Console) -> str:
-    """Generate API Markdown pages and return a MkDocs nav block.
+    """Generate API Markdown pages and return a Zensical nav block.
 
     Args:
         cfg: Root tool configuration.
         console: Console logger.
 
     Returns:
-        Generated MkDocs navigation block.
+        Generated Zensical navigation block.
     """
     if cfg.api is None:
         msg = "api"

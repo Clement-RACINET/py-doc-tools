@@ -28,7 +28,7 @@ def _base_config(tmp_path: Path) -> DocToolsConfig:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_coverage=True,
         coverage=CoverageConfig(
@@ -161,7 +161,7 @@ def test_run_coverage_uses_first_package(
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["fallback_pkg"],
         coverage=CoverageConfig(
             package=None,
@@ -211,7 +211,7 @@ def test_run_coverage_without_branch_or_quiet(
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         coverage=CoverageConfig(
             package="demo",
@@ -238,7 +238,7 @@ def test_run_coverage_missing_config(tmp_path: Path) -> None:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         coverage=None,
     )
@@ -253,7 +253,7 @@ def test_run_coverage_missing_package(tmp_path: Path) -> None:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=[],
         coverage=CoverageConfig(
             package=None,

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: X11
 
-"""Configurable MkDocs documentation tooling for Python projects."""
+"""Configurable Zensical documentation tooling for Python projects."""
 
 from __future__ import annotations
 

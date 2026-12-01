@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: X11
 
-"""MkDocs API navigation update helpers."""
+"""Zensical API navigation update helpers."""
 
 from __future__ import annotations
 
@@ -20,14 +20,14 @@ def update_api_nav(cfg: DocToolsConfig, nav_block: str) -> None:
 
     Args:
         cfg: Root tool configuration.
-        nav_block: Generated MkDocs navigation block.
+        nav_block: Generated Zensical navigation block.
     """
     if cfg.api is None:
         msg = "api"
         raise MissingConfigSectionError(msg)
 
     replace_between_markers(
-        file_path=cfg.mkdocs_config,
+        file_path=cfg.zensical_config,
         start_marker=cfg.api.nav_start_marker,
         end_marker=cfg.api.nav_end_marker,
         new_block=nav_block,

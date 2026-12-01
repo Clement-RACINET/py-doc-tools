@@ -15,10 +15,10 @@ from py_doc_tools.tags.generated import render_generated_tag
 def test_render_generated_tag_normalizes_windows_paths() -> None:
     """Ensure generated tags do not contain raw Windows backslashes."""
     issue = DiagnosticIssue(
-        source="MkDocs",
+        source="Zensical",
         code="FALLBACK",
         severity="warning",
-        category="MkDocs",
+        category="Zensical",
         message=(
             "griffe: magellan\\smm\\seeder\\uniform.py:131: "
             "Failed to get 'name: description' pair from 'None.'"

@@ -25,7 +25,7 @@ def _base_config(tmp_path: Path) -> DocToolsConfig:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_api=True,
         enable_coverage=True,
@@ -39,7 +39,7 @@ def test_generate_api_disabled(tmp_path: Path) -> None:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_api=False,
     )
@@ -53,7 +53,7 @@ def test_generate_coverage_disabled(tmp_path: Path) -> None:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_coverage=False,
     )
@@ -133,7 +133,7 @@ def test_generate_all(
 
         calls.append("coverage")
 
-    def fake_run_mkdocs_build(
+    def fake_run_zensical_build(
         cfg: DocToolsConfig,
         console: Console,
         *,
@@ -148,7 +148,7 @@ def test_generate_all(
 
     monkeypatch.setattr(pipeline_runner, "generate_api", fake_generate_api)
     monkeypatch.setattr(pipeline_runner, "generate_coverage", fake_generate_coverage)
-    monkeypatch.setattr(pipeline_runner, "run_mkdocs_build", fake_run_mkdocs_build)
+    monkeypatch.setattr(pipeline_runner, "run_zensical_build", fake_run_zensical_build)
 
     pipeline_runner.generate_all(_base_config(tmp_path), Console())
 

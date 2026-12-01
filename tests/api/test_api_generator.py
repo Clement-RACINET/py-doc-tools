@@ -29,8 +29,8 @@ def test_generate_api_docs_and_update_nav(tmp_path: Path) -> None:
     docs_dir = tmp_path / "docs"
     docs_dir.mkdir()
 
-    mkdocs = tmp_path / "mkdocs.yml"
-    _ = mkdocs.write_text(
+    zensical = tmp_path / "mkdocs.yml"
+    _ = zensical.write_text(
         """
 site_name: Demo
 nav:
@@ -46,7 +46,7 @@ nav:
         """
 [tool.py-doc-tools]
 docs_src_dir = "docs"
-mkdocs_config = "mkdocs.yml"
+zensical_config = "mkdocs.yml"
 packages = ["demo"]
 use_emojis = false
 
@@ -68,5 +68,5 @@ exclude_files = ["__init__.py"]
     assert generated.exists()
     assert "::: demo.client" in generated.read_text(encoding="utf-8")
 
-    content = mkdocs.read_text(encoding="utf-8")
+    content = zensical.read_text(encoding="utf-8")
     assert "Client: api/demo/client.md" in content

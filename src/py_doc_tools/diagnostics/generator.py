@@ -10,11 +10,11 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from py_doc_tools.core.exceptions import MissingConfigSectionError
-from py_doc_tools.diagnostics.mkdocs import (
-    build_mkdocs_command,
-    collect_mkdocs_issues,
-)
 from py_doc_tools.diagnostics.ruff import build_ruff_json_command, collect_ruff_issues
+from py_doc_tools.diagnostics.zensical import (
+    build_zensical_command,
+    collect_zensical_issues,
+)
 from py_doc_tools.issues.model import DiagnosticIssue
 from py_doc_tools.tags.cleaner import clean_generated_source_tags
 from py_doc_tools.tags.injector import inject_issues
@@ -45,7 +45,7 @@ class IssuesOutputContext:
 def generate_diagnostics_docs(cfg: DocToolsConfig, console: Console) -> int:
     """Generate diagnostics reports and optionally inject source tags.
 
-    Diagnostics are non-blocking by default. Ruff/MkDocs failures are captured
+    Diagnostics are non-blocking by default. Ruff/Zensical failures are captured
     as documentation artifacts unless fail_on_* options are enabled.
     """
     if cfg.diagnostics is None:
@@ -74,12 +74,12 @@ def generate_diagnostics_docs(cfg: DocToolsConfig, console: Console) -> int:
         if cfg.diagnostics.fail_on_ruff:
             exit_code = max(exit_code, ruff_code)
 
-    if cfg.diagnostics.enable_mkdocs:
-        mkdocs_issues, mkdocs_code = _generate_mkdocs_diagnostics(cfg, console)
-        collected_issues.extend(mkdocs_issues)
+    if cfg.diagnostics.enable_zensical:
+        zensical_issues, zensical_code = _generate_zensical_diagnostics(cfg, console)
+        collected_issues.extend(zensical_issues)
 
-        if cfg.diagnostics.fail_on_mkdocs:
-            exit_code = max(exit_code, mkdocs_code)
+        if cfg.diagnostics.fail_on_zensical:
+            exit_code = max(exit_code, zensical_code)
 
     if can_inject_source_tags and collected_issues:
         _ = inject_issues(cfg, console, collected_issues)
@@ -140,7 +140,7 @@ def _generate_ruff_diagnostics(
     return issues, return_code
 
 
-def _generate_mkdocs_diagnostics(
+def _generate_zensical_diagnostics(
     cfg: DocToolsConfig,
     console: Console,
 ) -> tuple[list[DiagnosticIssue], int]:
@@ -148,20 +148,20 @@ def _generate_mkdocs_diagnostics(
         msg = "diagnostics"
         raise MissingConfigSectionError(msg)
 
-    command = build_mkdocs_command(cfg)
+    command = build_zensical_command(cfg)
 
     try:
-        result = collect_mkdocs_issues(cfg)
+        result = collect_zensical_issues(cfg)
     except FileNotFoundError as exc:
-        cfg.diagnostics.mkdocs_output_file.parent.mkdir(
+        cfg.diagnostics.zensical_output_file.parent.mkdir(
             parents=True,
             exist_ok=True,
         )
 
-        _ = cfg.diagnostics.mkdocs_output_file.write_text(
+        _ = cfg.diagnostics.zensical_output_file.write_text(
             _render_command_output(
-                "MkDocs diagnostics",
-                _command_error_output("MkDocs command could not be executed.", exc),
+                "Zensical diagnostics",
+                _command_error_output("Zensical command could not be executed.", exc),
                 COMMAND_NOT_FOUND_CODE,
                 command=command,
             ),
@@ -169,19 +169,19 @@ def _generate_mkdocs_diagnostics(
         )
 
         console.ok(
-            f"MkDocs diagnostics generated: {cfg.diagnostics.mkdocs_output_file}",
+            f"Zensical diagnostics generated: {cfg.diagnostics.zensical_output_file}",
         )
         return [], COMMAND_NOT_FOUND_CODE
 
-    cfg.diagnostics.mkdocs_output_file.parent.mkdir(
+    cfg.diagnostics.zensical_output_file.parent.mkdir(
         parents=True,
         exist_ok=True,
     )
 
-    _ = cfg.diagnostics.mkdocs_output_file.write_text(
+    _ = cfg.diagnostics.zensical_output_file.write_text(
         _render_issues_output(
             IssuesOutputContext(
-                title="MkDocs diagnostics",
+                title="Zensical diagnostics",
                 issues=result.issues,
                 raw_output=result.raw_output,
                 return_code=result.return_code,
@@ -193,7 +193,7 @@ def _generate_mkdocs_diagnostics(
     )
 
     message = (
-        f"MkDocs diagnostics generated: {cfg.diagnostics.mkdocs_output_file} "
+        f"Zensical diagnostics generated: {cfg.diagnostics.zensical_output_file} "
         f"({len(result.issues)} issue(s))."
     )
     console.ok(message)

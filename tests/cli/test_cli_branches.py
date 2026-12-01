@@ -17,8 +17,8 @@ from py_doc_tools.core.console import Console
 if TYPE_CHECKING:
     from pathlib import Path
 
-MKDOCS_BUILD_EXIT_CODE = 7
-MKDOCS_SERVE_EXIT_CODE = 3
+ZENSICAL_BUILD_EXIT_CODE = 7
+ZENSICAL_SERVE_EXIT_CODE = 3
 SUCCESS_CODE = 0
 
 
@@ -27,7 +27,7 @@ def _base_config(tmp_path: Path) -> DocToolsConfig:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         api=ApiConfig(output_dir=tmp_path / "docs" / "api"),
     )
@@ -55,7 +55,7 @@ def test_cli_dispatch_generate_all(
         generate_all=True,
         generate_api=False,
         generate_coverage=False,
-        mkdocs_command=None,
+        zensical_command=None,
         strict=False,
         clean_command=None,
     )
@@ -87,7 +87,7 @@ def test_cli_dispatch_generate_coverage(
         generate_all=False,
         generate_api=False,
         generate_coverage=True,
-        mkdocs_command=None,
+        zensical_command=None,
         strict=False,
         clean_command=None,
     )
@@ -119,7 +119,7 @@ def test_cli_dispatch_generate_api(
         generate_all=False,
         generate_api=True,
         generate_coverage=False,
-        mkdocs_command=None,
+        zensical_command=None,
         strict=False,
         clean_command=None,
     )
@@ -138,7 +138,7 @@ def test_cli_dispatch_generate_without_target(tmp_path: Path) -> None:
         generate_all=False,
         generate_api=False,
         generate_coverage=False,
-        mkdocs_command=None,
+        zensical_command=None,
         strict=False,
         clean_command=None,
     )
@@ -147,13 +147,13 @@ def test_cli_dispatch_generate_without_target(tmp_path: Path) -> None:
         _ = cli.dispatch(args, _base_config(tmp_path), Console())
 
 
-def test_cli_dispatch_mkdocs_build(
+def test_cli_dispatch_zensical_build(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """CLI dispatches mkdocs build."""
+    """CLI dispatches zensical build."""
 
-    def fake_run_mkdocs_build(
+    def fake_run_zensical_build(
         cfg: DocToolsConfig,
         console: Console,
         *,
@@ -163,18 +163,18 @@ def test_cli_dispatch_mkdocs_build(
         assert isinstance(console, Console)
         assert strict is True
 
-        return MKDOCS_BUILD_EXIT_CODE
+        return ZENSICAL_BUILD_EXIT_CODE
 
-    monkeypatch.setattr(cli, "run_mkdocs_build", fake_run_mkdocs_build)
+    monkeypatch.setattr(cli, "run_zensical_build", fake_run_zensical_build)
 
     args = cli.CliArgs(
         root=tmp_path,
         verbose=False,
-        command="mkdocs",
+        command="zensical",
         generate_all=False,
         generate_api=False,
         generate_coverage=False,
-        mkdocs_command="build",
+        zensical_command="build",
         strict=True,
         clean_command=None,
     )
@@ -182,31 +182,31 @@ def test_cli_dispatch_mkdocs_build(
     with pytest.raises(SystemExit) as exc_info:
         _ = cli.dispatch(args, _base_config(tmp_path), Console())
 
-    assert exc_info.value.code == MKDOCS_BUILD_EXIT_CODE
+    assert exc_info.value.code == ZENSICAL_BUILD_EXIT_CODE
 
 
-def test_cli_dispatch_mkdocs_serve(
+def test_cli_dispatch_zensical_serve(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """CLI dispatches mkdocs serve."""
+    """CLI dispatches zensical serve."""
 
-    def fake_run_mkdocs_serve(cfg: DocToolsConfig, console: Console) -> int:
+    def fake_run_zensical_serve(cfg: DocToolsConfig, console: Console) -> int:
         assert cfg.project_root == tmp_path
         assert isinstance(console, Console)
 
-        return MKDOCS_SERVE_EXIT_CODE
+        return ZENSICAL_SERVE_EXIT_CODE
 
-    monkeypatch.setattr(cli, "run_mkdocs_serve", fake_run_mkdocs_serve)
+    monkeypatch.setattr(cli, "run_zensical_serve", fake_run_zensical_serve)
 
     args = cli.CliArgs(
         root=tmp_path,
         verbose=False,
-        command="mkdocs",
+        command="zensical",
         generate_all=False,
         generate_api=False,
         generate_coverage=False,
-        mkdocs_command="serve",
+        zensical_command="serve",
         strict=False,
         clean_command=None,
     )
@@ -214,24 +214,24 @@ def test_cli_dispatch_mkdocs_serve(
     with pytest.raises(SystemExit) as exc_info:
         _ = cli.dispatch(args, _base_config(tmp_path), Console())
 
-    assert exc_info.value.code == MKDOCS_SERVE_EXIT_CODE
+    assert exc_info.value.code == ZENSICAL_SERVE_EXIT_CODE
 
 
-def test_cli_dispatch_unknown_mkdocs_command(tmp_path: Path) -> None:
-    """CLI exits on unknown mkdocs command."""
+def test_cli_dispatch_unknown_zensical_command(tmp_path: Path) -> None:
+    """CLI exits on unknown zensical command."""
     args = cli.CliArgs(
         root=tmp_path,
         verbose=False,
-        command="mkdocs",
+        command="zensical",
         generate_all=False,
         generate_api=False,
         generate_coverage=False,
-        mkdocs_command="unknown",
+        zensical_command="unknown",
         strict=False,
         clean_command=None,
     )
 
-    with pytest.raises(SystemExit, match="Unknown mkdocs command"):
+    with pytest.raises(SystemExit, match="Unknown zensical command"):
         _ = cli.dispatch(args, _base_config(tmp_path), Console())
 
 
@@ -251,7 +251,7 @@ def test_cli_dispatch_clean_api(tmp_path: Path) -> None:
         generate_all=False,
         generate_api=False,
         generate_coverage=False,
-        mkdocs_command=None,
+        zensical_command=None,
         strict=False,
         clean_command="api",
     )
@@ -270,7 +270,7 @@ def test_cli_unknown_command(tmp_path: Path) -> None:
         generate_all=False,
         generate_api=False,
         generate_coverage=False,
-        mkdocs_command=None,
+        zensical_command=None,
         strict=False,
         clean_command=None,
     )
@@ -285,7 +285,7 @@ def test_cli_clean_api_missing_config(tmp_path: Path) -> None:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         api=None,
     )
@@ -297,7 +297,7 @@ def test_cli_clean_api_missing_config(tmp_path: Path) -> None:
         generate_all=False,
         generate_api=False,
         generate_coverage=False,
-        mkdocs_command=None,
+        zensical_command=None,
         strict=False,
         clean_command="api",
     )
@@ -315,7 +315,7 @@ def test_cli_unknown_clean_command(tmp_path: Path) -> None:
         generate_all=False,
         generate_api=False,
         generate_coverage=False,
-        mkdocs_command=None,
+        zensical_command=None,
         strict=False,
         clean_command="unknown",
     )

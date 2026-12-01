@@ -66,9 +66,9 @@ EMPTY_MESSAGE: dict[str, str] = {
     "RUFF": "> *Aucun problème Ruff détecté.*",
     "BASEDPYRIGHT": "> *Aucun problème BasedPyright détecté.*",
     "PYTEST": "> *Aucun échec pytest détecté.*",
-    "MKDOCS_TYPING": "> *Aucun problème de typage documentaire détecté.*",
-    "MKDOCS_DOCFORMAT": "> *Aucune docstring non conforme détectée.*",
-    "MKDOCS_FALLBACK": "> *Aucun warning MkDocs non localisé détecté.*",
+    "ZENSICAL_TYPING": "> *Aucun problème de typage documentaire détecté.*",
+    "ZENSICAL_DOCFORMAT": "> *Aucune docstring non conforme détectée.*",
+    "ZENSICAL_FALLBACK": "> *Aucun warning Zensical non localisé détecté.*",
 }
 
 
@@ -170,7 +170,7 @@ def _scan_file(file_path: Path, markers: list[str]) -> list[TodoItem]:
             if marker not in allowed_markers:
                 continue
 
-            section = _section_for_mkdocs_category(category)
+            section = _section_for_zensical_category(category)
             items.append(
                 TodoItem(
                     marker=marker,
@@ -218,27 +218,27 @@ def _section_for_generated_issue(source: str, code: str) -> str:
     if normalized_source in direct_sections:
         return direct_sections[normalized_source]
 
-    mkdocs_sections = {
-        "TYPING": "MKDOCS_TYPING",
-        "DOCFORMAT": "MKDOCS_DOCFORMAT",
+    zensical_sections = {
+        "TYPING": "ZENSICAL_TYPING",
+        "DOCFORMAT": "ZENSICAL_DOCFORMAT",
     }
 
-    if normalized_source in {"MKDOCS", "MKDOC"}:
-        return mkdocs_sections.get(normalized_code, "MKDOCS_FALLBACK")
+    if normalized_source in {"ZENSICAL", "ZENSIC"}:
+        return zensical_sections.get(normalized_code, "ZENSICAL_FALLBACK")
 
     return "GENERAL_FALLBACK"
 
 
-def _section_for_mkdocs_category(category: str) -> str:
+def _section_for_zensical_category(category: str) -> str:
     normalized = category.upper()
 
     if normalized == "TYPING":
-        return "MKDOCS_TYPING"
+        return "ZENSICAL_TYPING"
 
     if normalized == "DOCFORMAT":
-        return "MKDOCS_DOCFORMAT"
+        return "ZENSICAL_DOCFORMAT"
 
-    return "MKDOCS_FALLBACK"
+    return "ZENSICAL_FALLBACK"
 
 
 def _render_or_update_sections(cfg: DocToolsConfig, items: list[TodoItem]) -> str:
@@ -292,9 +292,9 @@ def _all_sections() -> list[str]:
         "RUFF",
         "BASEDPYRIGHT",
         "PYTEST",
-        "MKDOCS_TYPING",
-        "MKDOCS_DOCFORMAT",
-        "MKDOCS_FALLBACK",
+        "ZENSICAL_TYPING",
+        "ZENSICAL_DOCFORMAT",
+        "ZENSICAL_FALLBACK",
     ]
 
 

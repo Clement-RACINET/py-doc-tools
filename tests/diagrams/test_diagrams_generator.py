@@ -38,7 +38,7 @@ def _base_config(
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_diagrams=diagrams is not None,
         diagrams=diagrams,
@@ -535,8 +535,8 @@ def test_generate_class_diagram_docs_writes_nav(tmp_path: Path) -> None:
 
     marker_start = "      # --- AUTOGEN_DIAGRAMS_CLASSES_START ---"
     marker_end = "      # --- AUTOGEN_DIAGRAMS_CLASSES_END ---"
-    mkdocs = tmp_path / "mkdocs.yml"
-    _ = mkdocs.write_text(
+    zensical = tmp_path / "mkdocs.yml"
+    _ = zensical.write_text(
         "\n".join(["nav:", "  - Classes:", marker_start, marker_end, ""]),
         encoding="utf-8",
     )
@@ -549,7 +549,7 @@ def test_generate_class_diagram_docs_writes_nav(tmp_path: Path) -> None:
 
     assert generate_class_diagram_docs(cfg, Console()) == 0
 
-    content = mkdocs.read_text(encoding="utf-8")
+    content = zensical.read_text(encoding="utf-8")
     assert "classes.md" in content
     assert "classes/a/index.md" in content
     assert "classes/b/index.md" in content

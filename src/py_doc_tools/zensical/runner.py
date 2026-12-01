@@ -9,14 +9,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from py_doc_tools.core.subprocesses import run_command
-from py_doc_tools.core.zensical import zensical_command
+from py_doc_tools.core.zensical_cli import zensical_command
 
 if TYPE_CHECKING:
     from py_doc_tools.config.model import DocToolsConfig
     from py_doc_tools.core.console import Console
 
 
-def run_mkdocs_build(
+def run_zensical_build(
     cfg: DocToolsConfig,
     console: Console,
     *,
@@ -48,7 +48,7 @@ def run_mkdocs_build(
     return proc.returncode
 
 
-def run_mkdocs_serve(cfg: DocToolsConfig, console: Console) -> int:
+def run_zensical_serve(cfg: DocToolsConfig, console: Console) -> int:
     """Run ``zensical serve``.
 
     Zensical does not support ``--strict`` for ``serve``.

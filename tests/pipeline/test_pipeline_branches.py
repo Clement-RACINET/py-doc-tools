@@ -33,7 +33,7 @@ def _base_config(tmp_path: Path) -> DocToolsConfig:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_api=False,
         enable_coverage=False,
@@ -107,7 +107,7 @@ def test_run_all_branches(
     monkeypatch.setattr(pipeline_runner, "generate_diagnostics_docs", fake_diagnostics)
     monkeypatch.setattr(pipeline_runner, "inject_source_tags", fake_tags)
     monkeypatch.setattr(pipeline_runner, "generate_class_diagram_docs", fake_diagrams)
-    monkeypatch.setattr(pipeline_runner, "run_mkdocs_build", fake_build)
+    monkeypatch.setattr(pipeline_runner, "run_zensical_build", fake_build)
 
     code = pipeline_runner.run_all(_base_config(tmp_path), Console())
 
@@ -132,7 +132,7 @@ def test_run_all_accepts_none_return_values(
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_examples=True,
     )
@@ -152,6 +152,6 @@ def test_run_all_accepts_none_return_values(
         assert strict is False
 
     monkeypatch.setattr(pipeline_runner, "generate_examples_docs", fake_examples)
-    monkeypatch.setattr(pipeline_runner, "run_mkdocs_build", fake_build)
+    monkeypatch.setattr(pipeline_runner, "run_zensical_build", fake_build)
 
     assert pipeline_runner.run_all(cfg, Console()) == SUCCESS_CODE

@@ -17,7 +17,6 @@ from py_doc_tools.core.console import Console
 from py_doc_tools.diagnostics.generator import generate_diagnostics_docs
 from py_doc_tools.diagrams.generator import generate_class_diagram_docs
 from py_doc_tools.examples.generator import generate_examples_docs
-from py_doc_tools.mkdocs.runner import run_mkdocs_build, run_mkdocs_serve
 from py_doc_tools.pipeline.runner import (
     generate_all,
     generate_api,
@@ -27,6 +26,7 @@ from py_doc_tools.readme.generator import generate_readme_docs
 from py_doc_tools.tags.cleaner import clean_generated_source_tags
 from py_doc_tools.tags.injector import inject_source_tags
 from py_doc_tools.todo.generator import generate_todo_docs
+from py_doc_tools.zensical.runner import run_zensical_build, run_zensical_serve
 
 if TYPE_CHECKING:
     from pathlib import Path as PathType
@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
 UNKNOWN_COMMAND_MESSAGE = "Unknown command"
 NO_GENERATION_TARGET_MESSAGE = "No generation target selected"
-UNKNOWN_MKDOCS_COMMAND_MESSAGE = "Unknown mkdocs command"
+UNKNOWN_ZENSICAL_COMMAND_MESSAGE = "Unknown zensical command"
 UNKNOWN_CLEAN_COMMAND_MESSAGE = "Unknown clean command"
 UNKNOWN_TAGS_COMMAND_MESSAGE = "Unknown tags command"
 API_CONFIG_MISSING_MESSAGE = "API configuration is missing"
@@ -64,7 +64,7 @@ class CliArgs:
     tags: bool = False
     diagrams: bool = False
 
-    mkdocs_command: str | None = None
+    zensical_command: str | None = None
     strict: bool = False
 
     clean_command: str | None = None
@@ -105,8 +105,8 @@ def dispatch(
     if args.command == "generate":
         return _run_generate(args, cfg, console)
 
-    if args.command == "mkdocs":
-        _run_mkdocs(args, cfg, console)
+    if args.command == "zensical":
+        _run_zensical(args, cfg, console)
 
     if args.command == "clean":
         return _run_clean(args, cfg, console)
@@ -148,19 +148,19 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     _ = generate_group.add_argument("--diagrams", action="store_true")
 
-    mkdocs = subparsers.add_parser("mkdocs", help="Run MkDocs commands.")
-    mkdocs_subparsers = mkdocs.add_subparsers(
-        dest="mkdocs_command",
+    zensical = subparsers.add_parser("zensical", help="Run Zensical commands.")
+    zensical_subparsers = zensical.add_subparsers(
+        dest="zensical_command",
         required=True,
     )
 
-    mkdocs_build = mkdocs_subparsers.add_parser(
+    zensical_build = zensical_subparsers.add_parser(
         "build",
-        help="Build MkDocs site.",
+        help="Build Zensical site.",
     )
-    _ = mkdocs_build.add_argument("--strict", action="store_true")
+    _ = zensical_build.add_argument("--strict", action="store_true")
 
-    _ = mkdocs_subparsers.add_parser("serve", help="Serve MkDocs site.")
+    _ = zensical_subparsers.add_parser("serve", help="Serve Zensical site.")
 
     clean = subparsers.add_parser("clean", help="Clean generated artifacts.")
     _ = clean.add_argument("target", choices=["api"], help="Cleanup target.")
@@ -227,7 +227,7 @@ def _namespace_to_args(namespace: argparse.Namespace) -> CliArgs:
         diagnostics=_bool_arg(raw, "diagnostics"),
         tags=_bool_arg(raw, "tags"),
         diagrams=_bool_arg(raw, "diagrams"),
-        mkdocs_command=_optional_str_arg(raw, "mkdocs_command"),
+        zensical_command=_optional_str_arg(raw, "zensical_command"),
         strict=_bool_arg(raw, "strict"),
         target=_optional_str_arg(raw, "target"),
         clean_command=_optional_str_arg(raw, "target"),
@@ -262,18 +262,18 @@ def _run_generate(
     raise SystemExit(msg)
 
 
-def _run_mkdocs(
+def _run_zensical(
     args: CliArgs,
     cfg: DocToolsConfig,
     console: Console,
 ) -> None:
-    if args.mkdocs_command == "build":
-        raise SystemExit(run_mkdocs_build(cfg, console, strict=args.strict))
+    if args.zensical_command == "build":
+        raise SystemExit(run_zensical_build(cfg, console, strict=args.strict))
 
-    if args.mkdocs_command == "serve":
-        raise SystemExit(run_mkdocs_serve(cfg, console))
+    if args.zensical_command == "serve":
+        raise SystemExit(run_zensical_serve(cfg, console))
 
-    msg = UNKNOWN_MKDOCS_COMMAND_MESSAGE
+    msg = UNKNOWN_ZENSICAL_COMMAND_MESSAGE
     raise SystemExit(msg)
 
 

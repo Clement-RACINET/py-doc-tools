@@ -13,14 +13,14 @@ from typing import TYPE_CHECKING
 
 from py_doc_tools.core.exceptions import MissingConfigSectionError
 from py_doc_tools.core.subprocesses import run_command
-from py_doc_tools.core.zensical import zensical_command
+from py_doc_tools.core.zensical_cli import zensical_command
 from py_doc_tools.issues.model import DiagnosticIssue, IssueSeverity
 
 if TYPE_CHECKING:
     from py_doc_tools.config.model import DocToolsConfig
 
 # Matches Zensical ("Warning: message") and legacy MkDocs ("WARNING  -  message").
-MKDOCS_WARNING_PATTERN = re.compile(
+ZENSICAL_WARNING_PATTERN = re.compile(
     r"^(?P<level>WARNING|ERROR)\s*(?:-|:)\s+(?P<message>.*)$",
     re.IGNORECASE,
 )
@@ -37,7 +37,7 @@ PYTHON_PATH_PATTERN = re.compile(
 
 
 @dataclass(frozen=True, slots=True)
-class MkDocsCollectionResult:
+class ZensicalCollectionResult:
     """Result of a documentation diagnostic collection run."""
 
     issues: list[DiagnosticIssue]
@@ -46,7 +46,7 @@ class MkDocsCollectionResult:
     command: list[str]
 
 
-def build_mkdocs_command(cfg: DocToolsConfig) -> list[str]:
+def build_zensical_command(cfg: DocToolsConfig) -> list[str]:
     """Build the documentation diagnostics command."""
     if cfg.diagnostics is None:
         msg = "diagnostics"
@@ -56,18 +56,18 @@ def build_mkdocs_command(cfg: DocToolsConfig) -> list[str]:
         *zensical_command(),
         "build",
         "-f",
-        str(cfg.mkdocs_config),
+        str(cfg.zensical_config),
     ]
 
-    if cfg.diagnostics.mkdocs_strict:
+    if cfg.diagnostics.zensical_strict:
         command.append("--strict")
 
     return command
 
 
-def collect_mkdocs_issues(cfg: DocToolsConfig) -> MkDocsCollectionResult:
+def collect_zensical_issues(cfg: DocToolsConfig) -> ZensicalCollectionResult:
     """Run the documentation build and return normalized diagnostic issues."""
-    command = build_mkdocs_command(cfg)
+    command = build_zensical_command(cfg)
     proc = run_command(
         command,
         cwd=cfg.project_root,
@@ -76,9 +76,9 @@ def collect_mkdocs_issues(cfg: DocToolsConfig) -> MkDocsCollectionResult:
     )
 
     raw_output = _combined_output(proc.stdout, proc.stderr)
-    issues = parse_mkdocs_output(raw_output, project_root=cfg.project_root)
+    issues = parse_zensical_output(raw_output, project_root=cfg.project_root)
 
-    return MkDocsCollectionResult(
+    return ZensicalCollectionResult(
         issues=issues,
         return_code=proc.returncode,
         raw_output=raw_output,
@@ -86,7 +86,7 @@ def collect_mkdocs_issues(cfg: DocToolsConfig) -> MkDocsCollectionResult:
     )
 
 
-def parse_mkdocs_output(
+def parse_zensical_output(
     output: str,
     *,
     project_root: Path,
@@ -115,7 +115,7 @@ def _extract_warning_blocks(output: str) -> list[str]:
     current: list[str] = []
 
     for line in output.splitlines():
-        if MKDOCS_WARNING_PATTERN.match(line):
+        if ZENSICAL_WARNING_PATTERN.match(line):
             if current:
                 blocks.append("\n".join(current).strip())
             current = [line]
@@ -141,30 +141,30 @@ def _issue_from_warning(
     *,
     project_root: Path,
 ) -> DiagnosticIssue | None:
-    match = MKDOCS_WARNING_PATTERN.match(warning.splitlines()[0])
+    match = ZENSICAL_WARNING_PATTERN.match(warning.splitlines()[0])
 
     if match is None:
         return None
 
     message = match.group("message").strip()
     full_message = warning.replace("\n", " ").strip()
-    code = _classify_mkdocs_warning(full_message)
+    code = _classify_zensical_warning(full_message)
     severity = _severity_for_code(code)
 
     file_path, line_number = _extract_location(full_message, project_root=project_root)
 
     return DiagnosticIssue(
-        source="MkDocs",
+        source="Zensical",
         code=code,
         severity=severity,
-        category="MkDocs",
+        category="Zensical",
         message=message,
         file_path=file_path,
         line_number=line_number,
     )
 
 
-def _classify_mkdocs_warning(message: str) -> str:
+def _classify_zensical_warning(message: str) -> str:
     normalized = message.lower()
 
     typing_tokens = [

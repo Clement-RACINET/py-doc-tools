@@ -14,10 +14,10 @@ from py_doc_tools.coverage.runner import run_coverage
 from py_doc_tools.diagnostics.generator import generate_diagnostics_docs
 from py_doc_tools.diagrams.generator import generate_class_diagram_docs
 from py_doc_tools.examples.generator import generate_examples_docs
-from py_doc_tools.mkdocs.runner import run_mkdocs_build
 from py_doc_tools.readme.generator import generate_readme_docs
 from py_doc_tools.tags.injector import inject_source_tags
 from py_doc_tools.todo.generator import generate_todo_docs
+from py_doc_tools.zensical.runner import run_zensical_build
 
 if TYPE_CHECKING:
     from py_doc_tools.config.model import DocToolsConfig
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 
 def generate_api(cfg: DocToolsConfig, console: Console) -> int:
-    """Generate API documentation and update MkDocs navigation."""
+    """Generate API documentation and update Zensical navigation."""
     if not cfg.enable_api:
         return 0
 
@@ -89,7 +89,7 @@ def run_all(cfg: DocToolsConfig, console: Console) -> int:
 
     return max(
         exit_code,
-        _as_exit_code(run_mkdocs_build(cfg, console, strict=False)),
+        _as_exit_code(run_zensical_build(cfg, console, strict=False)),
     )
 
 

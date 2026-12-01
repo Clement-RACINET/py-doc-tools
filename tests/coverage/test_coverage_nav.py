@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: X11
 
-"""Tests for coverage MkDocs navigation helpers."""
+"""Tests for coverage Zensical navigation helpers."""
 
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def _cfg(
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_coverage=True,
         coverage=coverage_config,
@@ -143,11 +143,11 @@ def test_build_coverage_nav_block(tmp_path: Path) -> None:
 
 
 def test_update_coverage_nav_replaces_markers(tmp_path: Path) -> None:
-    """Coverage nav is injected between configured MkDocs markers."""
+    """Coverage nav is injected between configured Zensical markers."""
     cfg = _cfg(tmp_path)
     _ = _write_status_json(tmp_path)
 
-    mkdocs = """site_name: Demo
+    zensical = """site_name: Demo
 
 nav:
   - Home: index.md
@@ -157,11 +157,11 @@ nav:
       # --- AUTOGEN_COVERAGE_END ---
 """
 
-    _ = cfg.mkdocs_config.write_text(mkdocs, encoding="utf-8")
+    _ = cfg.zensical_config.write_text(zensical, encoding="utf-8")
 
     update_coverage_nav(cfg, Console())
 
-    content = cfg.mkdocs_config.read_text(encoding="utf-8")
+    content = cfg.zensical_config.read_text(encoding="utf-8")
 
     assert "- Old: old.md" not in content
     assert "- Overview: coverage-report.md" in content
@@ -174,7 +174,7 @@ def test_update_coverage_nav_returns_when_disabled(tmp_path: Path) -> None:
 
     update_coverage_nav(cfg, Console())
 
-    assert not cfg.mkdocs_config.exists()
+    assert not cfg.zensical_config.exists()
 
 
 def test_update_coverage_nav_missing_config_raises(tmp_path: Path) -> None:

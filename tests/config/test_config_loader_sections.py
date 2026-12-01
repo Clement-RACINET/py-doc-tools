@@ -53,10 +53,10 @@ exclude_files = ["skip.py"]
 [tool.py-doc-tools.diagnostics]
 output_dir = "docs/diagnostics"
 ruff_output_file = "docs/diagnostics/ruff.md"
-mkdocs_output_file = "docs/diagnostics/mkdocs.md"
+zensical_output_file = "docs/diagnostics/zensical.md"
 enable_ruff = false
-enable_mkdocs = false
-mkdocs_strict = true
+enable_zensical = false
+zensical_strict = true
 
 [tool.py-doc-tools.tags]
 scan_roots = ["src"]
@@ -94,8 +94,8 @@ include_private = true
 
     assert cfg.diagnostics is not None
     assert not cfg.diagnostics.enable_ruff
-    assert not cfg.diagnostics.enable_mkdocs
-    assert cfg.diagnostics.mkdocs_strict
+    assert not cfg.diagnostics.enable_zensical
+    assert cfg.diagnostics.zensical_strict
 
     assert cfg.tags is not None
     assert not cfg.tags.dry_run

@@ -1,4 +1,4 @@
-# MkDocs diagnostics
+# Zensical diagnostics
 
 Return code: `0`
 
@@ -14,7 +14,7 @@ C:\Users\ClementRACINET\git\gitlab_perso\dev-tools-cr\python\py-doc-tools\.pixi\
 
 ```text
 Build started
-Build finished in 0.25s
+Build finished in 0.26s
 
 No issues found
 ```

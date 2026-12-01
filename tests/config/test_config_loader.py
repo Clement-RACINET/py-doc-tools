@@ -22,7 +22,7 @@ def test_load_config_defaults(tmp_path: Path) -> None:
 
     assert cfg.project_root == tmp_path.resolve()
     assert cfg.docs_src_dir == tmp_path.resolve() / "docs"
-    assert cfg.mkdocs_config == tmp_path.resolve() / "mkdocs.yml"
+    assert cfg.zensical_config == tmp_path.resolve() / "mkdocs.yml"
     assert cfg.packages == []
     assert cfg.api is not None
 
@@ -35,7 +35,7 @@ def test_load_config_from_pyproject(tmp_path: Path) -> None:
 [tool.py-doc-tools]
 docs_dir = "docs"
 docs_src_dir = "docs/src"
-mkdocs_config = "mkdocs.yml"
+zensical_config = "mkdocs.yml"
 packages = ["magellan"]
 use_emojis = true
 console_emojis = false

@@ -181,9 +181,9 @@ def generate_examples_docs(cfg: DocToolsConfig, console: Console) -> int:
         docs_src_dir=cfg.docs_src_dir,
     )
 
-    if cfg.mkdocs_config.exists():
+    if cfg.zensical_config.exists():
         replace_between_markers(
-            file_path=cfg.mkdocs_config,
+            file_path=cfg.zensical_config,
             start_marker=examples_cfg.nav_start_marker,
             end_marker=examples_cfg.nav_end_marker,
             new_block=nav_block,
@@ -716,7 +716,7 @@ def _emit_download_tree_markdown(
 ) -> None:
     """Append a Markdown download tree to the given lines.
 
-    Image previews use Markdown image syntax so that MkDocs can rewrite
+    Image previews use Markdown image syntax so that Zensical can rewrite
     relative asset URLs according to the final page URL.
     """
     pad = "    " * level
@@ -764,7 +764,7 @@ def _emit_download_tree_markdown(
             )
 
             # Important: keep the image itself in Markdown syntax.
-            # MkDocs will then rewrite the relative URL for directory URLs.
+            # Zensical will then rewrite the relative URL for directory URLs.
             image_markdown = "".join(
                 [
                     f"{preview_pad}![{alt_text}]({file_info.url})",
@@ -1084,7 +1084,7 @@ def _build_examples_nav_block(
     examples_cfg: ExamplesConfig,
     docs_src_dir: Path,
 ) -> str:
-    """Build complete examples MkDocs navigation block."""
+    """Build complete examples Zensical navigation block."""
     nav_lines: list[str] = []
 
     if examples_cfg.overview_enabled:
@@ -1124,7 +1124,7 @@ def _build_examples_nav_tree(pages: list[ExamplePage]) -> NavTree:
 
 
 def _render_nav_tree(tree: NavTree, *, indent: int = 0) -> list[str]:
-    """Render a nested navigation tree as MkDocs YAML lines."""
+    """Render a nested navigation tree as Zensical YAML lines."""
     lines: list[str] = []
     prefix = "  " * indent
 

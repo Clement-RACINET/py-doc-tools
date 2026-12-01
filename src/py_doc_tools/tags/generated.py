@@ -23,8 +23,8 @@ LEGACY_GENERATED_TAG_LINE_PATTERNS = (
     re.compile(r"^\s*#\s*TODO\[Ruff:[^\]]+\]:.*$", re.IGNORECASE),
     re.compile(r"^\s*#\s*FIXME\[BasedPyright:[^\]]+\]:.*$", re.IGNORECASE),
     re.compile(r"^\s*#\s*TODO\[BasedPyright:[^\]]+\]:.*$", re.IGNORECASE),
-    re.compile(r"^\s*#\s*FIXME\[MkDocs:[^\]]+\]:.*$", re.IGNORECASE),
-    re.compile(r"^\s*#\s*TODO\[MkDocs:[^\]]+\]:.*$", re.IGNORECASE),
+    re.compile(r"^\s*#\s*FIXME\[Zensical:[^\]]+\]:.*$", re.IGNORECASE),
+    re.compile(r"^\s*#\s*TODO\[Zensical:[^\]]+\]:.*$", re.IGNORECASE),
     re.compile(
         r"^\s*#\s*(?:TODO|FIXME)\s*\[MKDOC\]\s*\[[^\]]+\].*$",
         re.IGNORECASE,

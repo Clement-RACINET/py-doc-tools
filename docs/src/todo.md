@@ -6,7 +6,7 @@ SPDX-License-Identifier: X11
 
 # TODO
 
-Dernière mise à jour : <!-- AUTOGEN:DATE --> *2026-09-23 18:50 UTC*
+Dernière mise à jour : <!-- AUTOGEN:DATE --> *2026-12-01 16:13 UTC*
 
 ## BREAKING
 
@@ -104,3 +104,21 @@ Dernière mise à jour : <!-- AUTOGEN:DATE --> *2026-09-23 18:50 UTC*
 <!-- AUTOGEN:MKDOCS_FALLBACK:START -->
 - `tests/todo/test_todo_generator.py:225` — [MKDOCS:FALLBACK] Generic warning",
 <!-- AUTOGEN:MKDOCS_FALLBACK:END -->
+
+## ZENSICAL_TYPING
+
+<!-- AUTOGEN:ZENSICAL_TYPING:START -->
+- `tests/todo/test_todo_generator.py:223` — [ZENSICAL:TYPING] Missing type annotation",
+<!-- AUTOGEN:ZENSICAL_TYPING:END -->
+
+## ZENSICAL_DOCFORMAT
+
+<!-- AUTOGEN:ZENSICAL_DOCFORMAT:START -->
+- `tests/todo/test_todo_generator.py:224` — [ZENSICAL:DOCFORMAT] Bad docstring",
+<!-- AUTOGEN:ZENSICAL_DOCFORMAT:END -->
+
+## ZENSICAL_FALLBACK
+
+<!-- AUTOGEN:ZENSICAL_FALLBACK:START -->
+- `tests/todo/test_todo_generator.py:225` — [ZENSICAL:FALLBACK] Generic warning",
+<!-- AUTOGEN:ZENSICAL_FALLBACK:END -->

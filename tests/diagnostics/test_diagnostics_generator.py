@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 SUCCESS_CODE = 0
 RUFF_FAILURE_CODE = 2
-MKDOCS_FAILURE_CODE = 1
+ZENSICAL_FAILURE_CODE = 1
 EXPECTED_CALL_COUNT = 2
 COMMAND_NOT_FOUND_CODE = 1
 
@@ -48,7 +48,7 @@ def _base_config(
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_diagnostics=diagnostics is not None,
         diagnostics=diagnostics,
@@ -59,10 +59,10 @@ def _diagnostics_config(tmp_path: Path) -> DiagnosticsConfig:
     return _make_diagnostics_config(
         output_dir=tmp_path / "docs" / "diagnostics",
         ruff_output_file=tmp_path / "docs" / "diagnostics" / "ruff.md",
-        mkdocs_output_file=tmp_path / "docs" / "diagnostics" / "mkdocs.md",
+        zensical_output_file=tmp_path / "docs" / "diagnostics" / "zensical.md",
         enable_ruff=True,
-        enable_mkdocs=True,
-        mkdocs_strict=True,
+        enable_zensical=True,
+        zensical_strict=True,
         ruff_targets=["src", "tests"],
         ruff_exclude_dirs=[".git", ".pixi", "docs/build"],
         ruff_exclude_files=["*.pyc"],
@@ -102,11 +102,11 @@ def _assert_ruff_command(command: list[str]) -> None:
     assert "*.pyc" in command
 
 
-def test_generate_diagnostics_docs_runs_ruff_and_mkdocs(
+def test_generate_diagnostics_docs_runs_ruff_and_zensical(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Diagnostics generator captures Ruff and MkDocs outputs."""
+    """Diagnostics generator captures Ruff and Zensical outputs."""
     calls: list[list[str]] = []
 
     def fake_run(
@@ -139,7 +139,7 @@ def test_generate_diagnostics_docs_runs_ruff_and_mkdocs(
     assert "Ruff diagnostics" in diagnostics.ruff_output_file.read_text(
         encoding="utf-8",
     )
-    assert "MkDocs diagnostics" in diagnostics.mkdocs_output_file.read_text(
+    assert "Zensical diagnostics" in diagnostics.zensical_output_file.read_text(
         encoding="utf-8",
     )
 
@@ -149,7 +149,7 @@ def test_generate_diagnostics_docs_is_non_blocking_by_default(
     tmp_path: Path,
 ) -> None:
     """Diagnostics generator does not fail on tool errors by default."""
-    return_codes = [RUFF_FAILURE_CODE, MKDOCS_FAILURE_CODE]
+    return_codes = [RUFF_FAILURE_CODE, ZENSICAL_FAILURE_CODE]
 
     def fake_run(
         command: list[str],
@@ -178,7 +178,7 @@ def test_generate_diagnostics_docs_returns_highest_exit_code_when_strict(
     tmp_path: Path,
 ) -> None:
     """Diagnostics generator returns tool failures when fail_on options are set."""
-    return_codes = [RUFF_FAILURE_CODE, MKDOCS_FAILURE_CODE]
+    return_codes = [RUFF_FAILURE_CODE, ZENSICAL_FAILURE_CODE]
 
     def fake_run(
         command: list[str],
@@ -198,12 +198,12 @@ def test_generate_diagnostics_docs_returns_highest_exit_code_when_strict(
     diagnostics = _make_diagnostics_config(
         output_dir=tmp_path / "docs" / "diagnostics",
         ruff_output_file=tmp_path / "docs" / "diagnostics" / "ruff.md",
-        mkdocs_output_file=tmp_path / "docs" / "diagnostics" / "mkdocs.md",
+        zensical_output_file=tmp_path / "docs" / "diagnostics" / "zensical.md",
         enable_ruff=True,
-        enable_mkdocs=True,
-        mkdocs_strict=True,
+        enable_zensical=True,
+        zensical_strict=True,
         fail_on_ruff=True,
-        fail_on_mkdocs=True,
+        fail_on_zensical=True,
         ruff_targets=["src", "tests"],
         ruff_exclude_dirs=[".git", ".pixi", "docs/build"],
         ruff_exclude_files=["*.pyc"],
@@ -243,10 +243,10 @@ def test_generate_diagnostics_docs_can_disable_commands(
     diagnostics = _make_diagnostics_config(
         output_dir=tmp_path / "docs" / "diagnostics",
         ruff_output_file=tmp_path / "docs" / "diagnostics" / "ruff.md",
-        mkdocs_output_file=tmp_path / "docs" / "diagnostics" / "mkdocs.md",
+        zensical_output_file=tmp_path / "docs" / "diagnostics" / "zensical.md",
         enable_ruff=False,
-        enable_mkdocs=False,
-        mkdocs_strict=False,
+        enable_zensical=False,
+        zensical_strict=False,
     )
     cfg = _base_config(tmp_path, diagnostics)
 
@@ -291,10 +291,10 @@ def test_generate_diagnostics_docs_only_ruff_enabled(
     diagnostics = _make_diagnostics_config(
         output_dir=tmp_path / "docs" / "diagnostics",
         ruff_output_file=tmp_path / "docs" / "diagnostics" / "ruff.md",
-        mkdocs_output_file=tmp_path / "docs" / "diagnostics" / "mkdocs.md",
+        zensical_output_file=tmp_path / "docs" / "diagnostics" / "zensical.md",
         enable_ruff=True,
-        enable_mkdocs=False,
-        mkdocs_strict=False,
+        enable_zensical=False,
+        zensical_strict=False,
         ruff_targets=["src", "tests"],
         ruff_exclude_dirs=[".git", ".pixi", "docs/build"],
         ruff_exclude_files=["*.pyc"],
@@ -308,14 +308,14 @@ def test_generate_diagnostics_docs_only_ruff_enabled(
     assert len(calls) == 1
     _assert_ruff_command(calls[0])
     assert diagnostics.ruff_output_file.exists()
-    assert not diagnostics.mkdocs_output_file.exists()
+    assert not diagnostics.zensical_output_file.exists()
 
 
-def test_generate_diagnostics_docs_only_mkdocs_enabled(
+def test_generate_diagnostics_docs_only_zensical_enabled(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Diagnostics generator can run only MkDocs."""
+    """Diagnostics generator can run only Zensical."""
     calls: list[list[str]] = []
 
     def fake_run(
@@ -329,7 +329,7 @@ def test_generate_diagnostics_docs_only_mkdocs_enabled(
         return subprocess.CompletedProcess[str](
             args=command,
             returncode=SUCCESS_CODE,
-            stdout="mkdocs only",
+            stdout="zensical only",
             stderr="",
         )
 
@@ -338,10 +338,10 @@ def test_generate_diagnostics_docs_only_mkdocs_enabled(
     diagnostics = _make_diagnostics_config(
         output_dir=tmp_path / "docs" / "diagnostics",
         ruff_output_file=tmp_path / "docs" / "diagnostics" / "ruff.md",
-        mkdocs_output_file=tmp_path / "docs" / "diagnostics" / "mkdocs.md",
+        zensical_output_file=tmp_path / "docs" / "diagnostics" / "zensical.md",
         enable_ruff=False,
-        enable_mkdocs=True,
-        mkdocs_strict=False,
+        enable_zensical=True,
+        zensical_strict=False,
     )
 
     cfg = _base_config(tmp_path, diagnostics)
@@ -354,7 +354,7 @@ def test_generate_diagnostics_docs_only_mkdocs_enabled(
     assert "-f" in calls[0]
     assert str(tmp_path / "mkdocs.yml") in calls[0]
     assert not diagnostics.ruff_output_file.exists()
-    assert diagnostics.mkdocs_output_file.exists()
+    assert diagnostics.zensical_output_file.exists()
 
 
 def test_generate_diagnostics_docs_handles_missing_command(
@@ -376,10 +376,10 @@ def test_generate_diagnostics_docs_handles_missing_command(
     diagnostics = _make_diagnostics_config(
         output_dir=tmp_path / "docs" / "diagnostics",
         ruff_output_file=tmp_path / "docs" / "diagnostics" / "ruff.md",
-        mkdocs_output_file=tmp_path / "docs" / "diagnostics" / "mkdocs.md",
+        zensical_output_file=tmp_path / "docs" / "diagnostics" / "zensical.md",
         enable_ruff=True,
-        enable_mkdocs=False,
-        mkdocs_strict=False,
+        enable_zensical=False,
+        zensical_strict=False,
     )
 
     cfg = _base_config(tmp_path, diagnostics)
@@ -412,10 +412,10 @@ def test_generate_diagnostics_docs_handles_missing_command_when_strict(
     diagnostics = _make_diagnostics_config(
         output_dir=tmp_path / "docs" / "diagnostics",
         ruff_output_file=tmp_path / "docs" / "diagnostics" / "ruff.md",
-        mkdocs_output_file=tmp_path / "docs" / "diagnostics" / "mkdocs.md",
+        zensical_output_file=tmp_path / "docs" / "diagnostics" / "zensical.md",
         enable_ruff=True,
-        enable_mkdocs=False,
-        mkdocs_strict=False,
+        enable_zensical=False,
+        zensical_strict=False,
         fail_on_ruff=True,
     )
 
@@ -427,11 +427,11 @@ def test_generate_diagnostics_docs_handles_missing_command_when_strict(
     assert diagnostics.ruff_output_file.exists()
 
 
-def test_generate_diagnostics_docs_handles_missing_mkdocs_command(
+def test_generate_diagnostics_docs_handles_missing_zensical_command(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Diagnostics generator reports missing MkDocs command without crashing."""
+    """Diagnostics generator reports missing Zensical command without crashing."""
 
     def fake_run(
         command: list[str],
@@ -446,10 +446,10 @@ def test_generate_diagnostics_docs_handles_missing_mkdocs_command(
     diagnostics = _make_diagnostics_config(
         output_dir=tmp_path / "docs" / "diagnostics",
         ruff_output_file=tmp_path / "docs" / "diagnostics" / "ruff.md",
-        mkdocs_output_file=tmp_path / "docs" / "diagnostics" / "mkdocs.md",
+        zensical_output_file=tmp_path / "docs" / "diagnostics" / "zensical.md",
         enable_ruff=False,
-        enable_mkdocs=True,
-        mkdocs_strict=False,
+        enable_zensical=True,
+        zensical_strict=False,
     )
 
     cfg = _base_config(tmp_path, diagnostics)
@@ -457,8 +457,8 @@ def test_generate_diagnostics_docs_handles_missing_mkdocs_command(
     code = diagnostics_generator.generate_diagnostics_docs(cfg, Console())
 
     assert code == SUCCESS_CODE
-    assert diagnostics.mkdocs_output_file.exists()
-    assert "could not be executed" in diagnostics.mkdocs_output_file.read_text(
+    assert diagnostics.zensical_output_file.exists()
+    assert "could not be executed" in diagnostics.zensical_output_file.read_text(
         encoding="utf-8",
     )
 
@@ -475,10 +475,10 @@ enable_diagnostics = true
 [tool.py-doc-tools.diagnostics]
 output_dir = "docs/diagnostics"
 ruff_output_file = "docs/diagnostics/ruff.md"
-mkdocs_output_file = "docs/diagnostics/mkdocs.md"
+zensical_output_file = "docs/diagnostics/zensical.md"
 enable_ruff = true
-enable_mkdocs = false
-mkdocs_strict = false
+enable_zensical = false
+zensical_strict = false
 ruff_targets = ["src", "tests"]
 ruff_exclude_dirs = [".git", ".pixi", "docs"]
 ruff_exclude_files = ["*.pyc", "*.pyo"]
@@ -494,11 +494,11 @@ ruff_exclude_files = ["*.pyc", "*.pyo"]
     assert cfg.diagnostics.ruff_exclude_files == ["*.pyc", "*.pyo"]
 
 
-def test_generate_diagnostics_docs_parses_mkdocs_issues(
+def test_generate_diagnostics_docs_parses_zensical_issues(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Diagnostics generator renders parsed MkDocs issues."""
+    """Diagnostics generator renders parsed Zensical issues."""
     source_file = tmp_path / "src" / "demo.py"
     source_file.parent.mkdir()
     _ = source_file.write_text("def demo(value):\n    return value\n", encoding="utf-8")
@@ -521,10 +521,10 @@ def test_generate_diagnostics_docs_parses_mkdocs_issues(
     diagnostics = _make_diagnostics_config(
         output_dir=tmp_path / "docs" / "diagnostics",
         ruff_output_file=tmp_path / "docs" / "diagnostics" / "ruff.md",
-        mkdocs_output_file=tmp_path / "docs" / "diagnostics" / "mkdocs.md",
+        zensical_output_file=tmp_path / "docs" / "diagnostics" / "zensical.md",
         enable_ruff=False,
-        enable_mkdocs=True,
-        mkdocs_strict=False,
+        enable_zensical=True,
+        zensical_strict=False,
     )
 
     cfg = _base_config(tmp_path, diagnostics)
@@ -532,7 +532,7 @@ def test_generate_diagnostics_docs_parses_mkdocs_issues(
     code = diagnostics_generator.generate_diagnostics_docs(cfg, Console())
 
     assert code == SUCCESS_CODE
-    content = diagnostics.mkdocs_output_file.read_text(encoding="utf-8")
+    content = diagnostics.zensical_output_file.read_text(encoding="utf-8")
     assert "Parsed issues" in content
     assert "`TYPING`" in content
     assert "`src/demo.py`" in content

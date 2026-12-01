@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: X11
 
-"""MkDocs navigation helpers for coverage reports."""
+"""Zensical navigation helpers for coverage reports."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def update_coverage_nav(cfg: DocToolsConfig, console: Console) -> None:
     )
 
     replace_between_markers(
-        file_path=cfg.mkdocs_config,
+        file_path=cfg.zensical_config,
         start_marker=cfg.coverage.nav_start_marker,
         end_marker=cfg.coverage.nav_end_marker,
         new_block=nav_block,
@@ -68,7 +68,7 @@ def build_coverage_nav_block(
     page_file: Path,
     max_depth: int,
 ) -> str:
-    """Build a MkDocs YAML navigation block for a coverage report."""
+    """Build a Zensical YAML navigation block for a coverage report."""
     lines: list[str] = []
 
     overview_link = _docs_relative_link(docs_src_dir, page_file)
@@ -173,7 +173,7 @@ def build_coverage_tree(
 
 
 def render_tree(tree: Tree, *, indent: int = 0) -> list[str]:
-    """Render a nested tree as MkDocs YAML nav lines."""
+    """Render a nested tree as Zensical YAML nav lines."""
     lines: list[str] = []
     prefix = " " * indent
 
@@ -307,15 +307,15 @@ def _docs_relative_link(docs_src_dir: Path, target_file: Path) -> str:
 
 
 def _coverage_html_runtime_link(html_file: Path, target_page: Path) -> str:
-    """Build a link from a generated coverage HTML file back to a MkDocs page.
+    """Build a link from a generated coverage HTML file back to a Zensical page.
 
-    MkDocs serves Markdown files as directory URLs by default.
+    Zensical serves Markdown files as directory URLs by default.
 
     Example:
         docs/coverage-report.md -> coverage-report/
 
     Therefore, backlinks injected into raw coverage HTML files should include
-    the trailing slash to avoid MkDocs redirecting with HTTP 302.
+    the trailing slash to avoid Zensical redirecting with HTTP 302.
     """
     page_url_dir = target_page.with_suffix("")
     href = posixpath.relpath(

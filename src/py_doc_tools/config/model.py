@@ -112,14 +112,14 @@ class DiagnosticsConfig:
 
     output_dir: Path
     ruff_output_file: Path
-    mkdocs_output_file: Path
+    zensical_output_file: Path
 
     enable_ruff: bool = True
-    enable_mkdocs: bool = True
-    mkdocs_strict: bool = False
+    enable_zensical: bool = True
+    zensical_strict: bool = False
 
     fail_on_ruff: bool = False
-    fail_on_mkdocs: bool = False
+    fail_on_zensical: bool = False
 
     inject_source_tags: bool = True
     clean_before_inject: bool = True
@@ -168,7 +168,7 @@ class DocToolsConfig:
     project_root: Path
     docs_dir: Path
     docs_src_dir: Path
-    mkdocs_config: Path
+    zensical_config: Path
     packages: list[str] = field(default_factory=list)
 
     use_emojis: bool = False

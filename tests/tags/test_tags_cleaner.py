@@ -40,7 +40,7 @@ def _base_config(tmp_path: Path, tags: TagsConfig | None) -> DocToolsConfig:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_tags=tags is not None,
         tags=tags,

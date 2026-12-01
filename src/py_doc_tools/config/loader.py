@@ -26,8 +26,8 @@ from py_doc_tools.config.defaults import (
     DEFAULT_COVERAGE_PAGE_TITLE,
     DEFAULT_DIAGNOSTICS_CLEAN_BEFORE_INJECT,
     DEFAULT_DIAGNOSTICS_CLEAN_LEGACY_TAGS,
-    DEFAULT_DIAGNOSTICS_FAIL_ON_MKDOCS,
     DEFAULT_DIAGNOSTICS_FAIL_ON_RUFF,
+    DEFAULT_DIAGNOSTICS_FAIL_ON_ZENSICAL,
     DEFAULT_DIAGNOSTICS_INJECT_SOURCE_TAGS,
     DEFAULT_DIAGNOSTICS_OUTPUT_DIR,
     DEFAULT_DIAGRAM_OUTPUT_FILE,
@@ -42,8 +42,6 @@ from py_doc_tools.config.defaults import (
     DEFAULT_EXCLUDE_DIRS,
     DEFAULT_EXCLUDE_FILES,
     DEFAULT_FOLDER_INTRO_FILENAME,
-    DEFAULT_MKDOCS_CONFIG,
-    DEFAULT_MKDOCS_OUTPUT_FILE,
     DEFAULT_README_OUTPUT_FILE,
     DEFAULT_README_SOURCE_FILE,
     DEFAULT_RUFF_EXCLUDE_DIRS,
@@ -59,6 +57,8 @@ from py_doc_tools.config.defaults import (
     DEFAULT_TODO_MODE,
     DEFAULT_TODO_OUTPUT_FILE,
     DEFAULT_TODO_PRESERVE_MANUAL_CONTENT,
+    DEFAULT_ZENSICAL_CONFIG,
+    DEFAULT_ZENSICAL_OUTPUT_FILE,
 )
 from py_doc_tools.config.exceptions import ConfigTableError, ConfigTypeError
 from py_doc_tools.config.model import (
@@ -168,7 +168,7 @@ def _build_config(
         ),
         _path(
             root,
-            _string(table, "mkdocs_config", DEFAULT_MKDOCS_CONFIG),
+            _string(table, "zensical_config", DEFAULT_ZENSICAL_CONFIG),
         ),
         _string_list(table, "packages", []),
         _bool(table, "use_emojis", default=False),
@@ -379,22 +379,22 @@ def _build_diagnostics_config(root: Path, table: TomlTable) -> DiagnosticsConfig
             root,
             _string(table, "ruff_output_file", DEFAULT_RUFF_OUTPUT_FILE),
         ),
-        mkdocs_output_file=_path(
+        zensical_output_file=_path(
             root,
-            _string(table, "mkdocs_output_file", DEFAULT_MKDOCS_OUTPUT_FILE),
+            _string(table, "zensical_output_file", DEFAULT_ZENSICAL_OUTPUT_FILE),
         ),
         enable_ruff=_bool(table, "enable_ruff", default=True),
-        enable_mkdocs=_bool(table, "enable_mkdocs", default=True),
-        mkdocs_strict=_bool(table, "mkdocs_strict", default=False),
+        enable_zensical=_bool(table, "enable_zensical", default=True),
+        zensical_strict=_bool(table, "zensical_strict", default=False),
         fail_on_ruff=_bool(
             table,
             "fail_on_ruff",
             default=DEFAULT_DIAGNOSTICS_FAIL_ON_RUFF,
         ),
-        fail_on_mkdocs=_bool(
+        fail_on_zensical=_bool(
             table,
-            "fail_on_mkdocs",
-            default=DEFAULT_DIAGNOSTICS_FAIL_ON_MKDOCS,
+            "fail_on_zensical",
+            default=DEFAULT_DIAGNOSTICS_FAIL_ON_ZENSICAL,
         ),
         inject_source_tags=_bool(
             table,

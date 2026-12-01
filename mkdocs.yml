@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: X11
 
 site_name: py-doc-tools
-site_description: Configurable MkDocs documentation generation tools for Python projects.
+site_description: Configurable Zensical documentation generation tools for Python projects.
 site_author: Clément RACINET
 
 docs_dir: docs/src
@@ -30,4 +30,4 @@ nav:
   - TODO: todo.md
   - Diagnostics:
       - Ruff: diagnostics/ruff.md
-      - MkDocs: diagnostics/mkdocs.md
+      - Zensical: diagnostics/zensical.md

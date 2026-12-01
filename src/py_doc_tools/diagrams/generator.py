@@ -529,7 +529,7 @@ def _emit_module_pages(
 
 
 def _render_nav(node: _NavNode, docs_src_dir: Path, indent: int) -> list[str]:
-    """Render one navigation entry as MkDocs YAML lines.
+    """Render one navigation entry as Zensical YAML lines.
 
     A node with children becomes a section whose first item is its own page
     (needed by ``navigation.indexes`` to make the section clickable).
@@ -549,13 +549,13 @@ def _render_nav(node: _NavNode, docs_src_dir: Path, indent: int) -> list[str]:
 def _write_nav(cfg: DocToolsConfig, console: Console, root: _NavNode) -> None:
     """Write the navigation of the generated pages between the markers."""
     diagrams = cfg.diagrams
-    if diagrams is None or not cfg.mkdocs_config.exists():
+    if diagrams is None or not cfg.zensical_config.exists():
         return
 
     start = str(getattr(diagrams, "nav_start_marker", DEFAULT_NAV_START_MARKER))
     end = str(getattr(diagrams, "nav_end_marker", DEFAULT_NAV_END_MARKER))
 
-    text = cfg.mkdocs_config.read_text(encoding="utf-8")
+    text = cfg.zensical_config.read_text(encoding="utf-8")
     if start not in text or end not in text:
         console.warn(f"Diagram navigation markers not found in mkdocs.yml: {start}")
         return
@@ -567,7 +567,7 @@ def _write_nav(cfg: DocToolsConfig, console: Console, root: _NavNode) -> None:
         lines.extend(_render_nav(child, cfg.docs_src_dir, 0))
 
     replace_between_markers(
-        file_path=cfg.mkdocs_config,
+        file_path=cfg.zensical_config,
         start_marker=start,
         end_marker=end,
         new_block="\n".join(lines),

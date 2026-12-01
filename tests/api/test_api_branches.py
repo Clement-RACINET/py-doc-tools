@@ -45,7 +45,7 @@ def test_generate_api_with_overview_intro_pre_post_and_emoji(tmp_path: Path) -> 
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         use_emojis=True,
         api=ApiConfig(
@@ -83,7 +83,7 @@ def test_generate_api_missing_package(tmp_path: Path) -> None:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["missing"],
         api=ApiConfig(output_dir=tmp_path / "docs" / "api"),
     )
@@ -99,7 +99,7 @@ def test_generate_api_without_api_config(tmp_path: Path) -> None:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         api=None,
     )
@@ -114,7 +114,7 @@ def test_update_api_nav_without_api_config(tmp_path: Path) -> None:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         api=None,
     )
@@ -128,7 +128,7 @@ def _make_cfg(tmp_path: Path, packages: list[str]) -> DocToolsConfig:
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=packages,
         use_emojis=True,
         api=ApiConfig(

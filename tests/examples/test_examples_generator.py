@@ -62,7 +62,7 @@ def _base_config(
         project_root=tmp_path,
         docs_dir=tmp_path / "docs",
         docs_src_dir=tmp_path / "docs",
-        mkdocs_config=tmp_path / "mkdocs.yml",
+        zensical_config=tmp_path / "mkdocs.yml",
         packages=["demo"],
         enable_examples=examples is not None,
         examples=examples,
@@ -99,8 +99,8 @@ nav:
     assert (tmp_path / "docs" / "examples" / "image.png.md").exists()
     assert (tmp_path / "docs" / "examples" / "assets" / "image.png").exists()
 
-    mkdocs_content = (tmp_path / "mkdocs.yml").read_text(encoding="utf-8")
-    assert "Hello: examples/hello.py.md" in mkdocs_content
+    zensical_content = (tmp_path / "mkdocs.yml").read_text(encoding="utf-8")
+    assert "Hello: examples/hello.py.md" in zensical_content
 
 
 def test_generate_examples_docs_missing_source(tmp_path: Path) -> None:
@@ -114,7 +114,7 @@ def test_generate_examples_docs_missing_source(tmp_path: Path) -> None:
     assert not examples.output_dir.exists()
 
 
-def test_generate_examples_docs_without_mkdocs_file(tmp_path: Path) -> None:
+def test_generate_examples_docs_without_zensical_file(tmp_path: Path) -> None:
     """Examples generation works even without mkdocs.yml."""
     examples_dir = tmp_path / "examples"
     examples_dir.mkdir()
@@ -222,18 +222,18 @@ nav:
 
     assert generate_examples_docs(cfg, Console()) == 0
 
-    mkdocs_content = (tmp_path / "mkdocs.yml").read_text(encoding="utf-8")
+    zensical_content = (tmp_path / "mkdocs.yml").read_text(encoding="utf-8")
 
-    assert "- Old: old.md" not in mkdocs_content
-    assert "- 01:" in mkdocs_content
-    assert "- Ping: examples/01/ping.py.md" in mkdocs_content
-    assert "- Result: examples/01/result.txt.md" in mkdocs_content
-    assert "- 02:" in mkdocs_content
+    assert "- Old: old.md" not in zensical_content
+    assert "- 01:" in zensical_content
+    assert "- Ping: examples/01/ping.py.md" in zensical_content
+    assert "- Result: examples/01/result.txt.md" in zensical_content
+    assert "- 02:" in zensical_content
     assert "- Examplestartstop Mod: examples/02/ExampleStartStop.mod.md" in (
-        mkdocs_content
+        zensical_content
     )
     assert "- Examplestartstop Pgf: examples/02/ExampleStartStop.pgf.md" in (
-        mkdocs_content
+        zensical_content
     )
 
     assert (tmp_path / "docs" / "examples" / "01" / "ping.py.md").exists()
@@ -295,11 +295,11 @@ nav:
         / "__doc__.md"
     ).exists()
 
-    mkdocs_content = (tmp_path / "mkdocs.yml").read_text(encoding="utf-8")
-    assert "__doc__" not in mkdocs_content
-    assert ".py.md" not in mkdocs_content
+    zensical_content = (tmp_path / "mkdocs.yml").read_text(encoding="utf-8")
+    assert "__doc__" not in zensical_content
+    assert ".py.md" not in zensical_content
     assert "Kuka Dls Circle: examples/trajectory/ik/kuka_dls_circle.md" in (
-        mkdocs_content
+        zensical_content
     )
 
 
