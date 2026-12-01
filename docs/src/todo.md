@@ -6,7 +6,7 @@ SPDX-License-Identifier: X11
 
 # TODO
 
-Dernière mise à jour : <!-- AUTOGEN:DATE --> *2026-12-01 16:13 UTC*
+Dernière mise à jour : <!-- AUTOGEN:DATE --> *2026-12-01 16:17 UTC*
 
 ## BREAKING
 
