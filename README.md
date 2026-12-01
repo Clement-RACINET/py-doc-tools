@@ -1,47 +1,76 @@
-# py-doc-tools
+<div align="center">
 
-`py-doc-tools` is a typed and configurable documentation generator for Python projects using [Zensical](https://zensical.org).
+# 📚 py-doc-tools
 
-It provides a single CLI, `pydocs`, to generate and maintain:
+**Typed, configurable documentation generator for Python projects built with [Zensical](https://zensical.org).**
 
-- API documentation with `mkdocstrings`;
-- examples with downloadable inputs, outputs and image previews;
-- coverage reports;
-- TODO/FIXME reports;
-- Ruff and Zensical diagnostics;
-- class diagrams;
-- README pages;
-- generated navigation.
+One CLI, `pydocs`, to generate and maintain your API reference, examples, coverage, diagnostics, TODO reports and class diagrams.
+
+![Python](https://img.shields.io/badge/python-%E2%89%A53.12-blue)
+![Docs](https://img.shields.io/badge/docs-Zensical-6c5ce7)
+![Typed](https://img.shields.io/badge/typing-mypy-2a6db2)
+![Lint](https://img.shields.io/badge/lint-ruff-d7ff64)
+![License](https://img.shields.io/badge/license-X11-green)
+
+[Quick start](#-quick-start) ·
+[CLI](#-cli) ·
+[Features](#-features) ·
+[Configuration](#-configuration-reference) ·
+[Migration](#-migrating-from-mkdocs-based-versions)
+
+</div>
+
+---
+
+## 📖 Table of contents
+
+- [Features](#-features)
+- [Requirements](#-requirements)
+- [Installation](#-installation)
+- [Quick start](#-quick-start)
+- [CLI](#-cli)
+- [Configuration reference](#-configuration-reference)
+  - [API documentation](#api-documentation)
+  - [Examples](#examples-documentation)
+  - [Coverage](#coverage)
+  - [TODO and diagnostics](#todo-and-diagnostics)
+  - [Class diagrams](#class-diagrams)
+  - [Source tags](#source-tags)
+- [Pixi tasks](#-pixi-tasks)
+- [Migrating from MkDocs-based versions](#-migrating-from-mkdocs-based-versions)
+- [Development](#-development)
+- [Repository structure](#-repository-structure)
+- [Design principles](#-design-principles)
+- [License](#-license)
+
+---
+
+## ✨ Features
+
+|     | Feature            | What you get                                                                         |
+| --- | ------------------ | ------------------------------------------------------------------------------------ |
+| 🧩  | **API reference**  | Pages generated from your Python packages, using `mkdocstrings` directives           |
+| 🧪  | **Examples**       | Pages from files or directories, with downloadable inputs/outputs and image previews |
+| 📊  | **Coverage**       | A coverage report page, with optional backlinks                                      |
+| ✅  | **TODO / FIXME**   | A report of all markers found in your sources                                        |
+| 🔍  | **Diagnostics**    | Ruff and Zensical results recorded in dedicated pages                                |
+| 🗺️  | **Class diagrams** | Diagrams per folder, plus a global one                                               |
+| 📄  | **README pages**   | Project README exposed in the site                                                   |
+| 🧭  | **Navigation**     | Navigation blocks injected between explicit markers in the Zensical config           |
+| 🏷️  | **Source tags**    | Inject and clean generated tags in source files                                      |
+| 🚀  | **Build & serve**  | `pydocs zensical build` / `serve` wrappers                                           |
+
+Also: nested packages and example directories, typed and tested code, CI-friendly output, Python 3.12+.
 
 Configuration is read from the consuming project's `pyproject.toml`.
 
 ---
 
-## Features
+## 📦 Requirements
 
-- Generate API reference pages from Python packages.
-- Generate example pages from files or directories.
-- Copy example assets while preserving their directory structure.
-- Display image previews and downloadable files.
-- Generate coverage, diagnostics, TODO and class-diagram pages.
-- Inject navigation blocks into the Zensical configuration file (`mkdocs.yml`).
-- Run `zensical build` and `zensical serve`.
-- Inject and clean generated source tags.
-- Support nested packages and example directories.
-- Provide typed, tested and CI-friendly tooling.
-- Support Python 3.12 and later.
+- **Python >= 3.12**
 
----
-
-## Requirements
-
-`py-doc-tools` requires:
-
-```text
-Python >= 3.12
-```
-
-The consuming project should install the tools needed by its documentation workflow:
+The consuming project should install the tools used by its documentation workflow:
 
 ```text
 zensical
@@ -54,42 +83,25 @@ ruff
 
 Optional features may require additional Zensical extensions or diagram tools.
 
-### Configuration file name
+> [!NOTE]
+> **Configuration file name.** Zensical reads a `mkdocs.yml` file, and the generators write their navigation blocks into that YAML file. The file therefore keeps the name `mkdocs.yml`, even though the tool that builds the site is Zensical. The path is set with the `zensical_config` option.
 
-Zensical reads a `mkdocs.yml` file, and the generators write their navigation blocks into that YAML file. The file therefore keeps the name `mkdocs.yml`, even though the tool that builds the site is Zensical. The path is set with the `zensical_config` option.
-
-### Image preview requirement
-
-Generated example previews use Markdown attributes to control image size and layout.
-
-Add `attr_list` to the consuming project's `mkdocs.yml`:
-
-```yaml
-markdown_extensions:
-  - attr_list
-```
-
-If `markdown_extensions` already exists, add `attr_list` to the existing list.
-
-Example:
-
-```yaml
-markdown_extensions:
-  - admonition
-  - attr_list
-  - pymdownx.details
-  - pymdownx.superfences
-```
-
-Without `attr_list`, images can still be linked, but preview attributes such as the maximum width will not be interpreted correctly.
+> [!IMPORTANT]
+> **Image previews.** Generated example previews use Markdown attributes. Add `attr_list` to `markdown_extensions` in `mkdocs.yml`, otherwise attributes such as the maximum width are ignored:
+>
+> ```yaml
+> markdown_extensions:
+>   - admonition
+>   - attr_list
+>   - pymdownx.details
+>   - pymdownx.superfences
+> ```
 
 ---
 
-## Installation
+## 🔧 Installation
 
-### From GitLab
-
-With Pixi:
+**From GitLab, with Pixi:**
 
 ```toml
 [feature.dev.pypi-dependencies]
@@ -99,7 +111,7 @@ py-doc-tools = {
 }
 ```
 
-### Local editable installation
+**Local editable installation:**
 
 ```toml
 [feature.dev.pypi-dependencies]
@@ -113,11 +125,11 @@ The dependency can also be declared under `[pypi-dependencies]` when Pixi featur
 
 ---
 
-## Quick start
+## 🚀 Quick start
 
-### 1. Install the required documentation tools
+### 1. Install the documentation tools
 
-Example Pixi configuration (adapt the way `zensical` is installed to your environment):
+Adapt the way `zensical` is installed to your environment:
 
 ```toml
 [feature.dev.dependencies]
@@ -166,7 +178,8 @@ nav:
       # --- AUTOGEN_EXAMPLES_END ---
 ```
 
-The marker lines must remain in the file. Content between them is generated automatically.
+> [!WARNING]
+> The marker lines must remain in the file. Content between them is generated automatically.
 
 ### 3. Configure `pyproject.toml`
 
@@ -191,82 +204,56 @@ console_emojis = false
 verbose = false
 ```
 
-### 4. Generate and serve the documentation
+### 4. Generate and serve
 
 ```bash
 pydocs generate --all
 zensical serve
 ```
 
-Then open:
-
-```text
-http://localhost:8000/
-```
+Then open <http://localhost:8000/>.
 
 ---
 
-## CLI
-
-Display the available commands:
+## 💻 CLI
 
 ```bash
 pydocs --help
 ```
 
-### Generate documentation
-
-Generate all enabled sections:
-
-```bash
-pydocs generate --all
-```
-
-Generate individual sections:
-
-```bash
-pydocs generate --api
-pydocs generate --examples
-pydocs generate --coverage
-pydocs generate --todo
-pydocs generate --diagnostics
-pydocs generate --diagrams
-pydocs generate --readme
-```
-
-Available options depend on the installed version. Use:
-
-```bash
-pydocs generate --help
-```
-
-### Zensical
-
-```bash
-pydocs zensical build
-pydocs zensical build --strict
-pydocs zensical serve
-```
+| Command                          | Purpose                       |
+| -------------------------------- | ----------------------------- |
+| `pydocs generate --all`          | Generate all enabled sections |
+| `pydocs generate --api`          | API reference                 |
+| `pydocs generate --examples`     | Examples                      |
+| `pydocs generate --coverage`     | Coverage report               |
+| `pydocs generate --todo`         | TODO/FIXME report             |
+| `pydocs generate --diagnostics`  | Ruff and Zensical diagnostics |
+| `pydocs generate --diagrams`     | Class diagrams                |
+| `pydocs generate --readme`       | README pages                  |
+| `pydocs zensical build`          | Build the site                |
+| `pydocs zensical build --strict` | Build the site in strict mode |
+| `pydocs zensical serve`          | Serve the site locally        |
+| `pydocs tags inject` / `clean`   | Manage source tags            |
 
 `--strict` is supported by `build` only: `zensical serve` does not accept it.
 
-### Custom project root
+Global options:
 
 ```bash
-pydocs --root path/to/project generate --all
-```
-
-### Verbose mode
-
-```bash
-pydocs --verbose generate --all
+pydocs --root path/to/project generate --all   # custom project root
+pydocs --verbose generate --all                # verbose mode
+pydocs generate --help                         # options depend on the installed version
 ```
 
 ---
 
-## API documentation
+## ⚙️ Configuration reference
 
-Basic configuration:
+### API documentation
+
+<details>
+<summary>Configuration</summary>
 
 ```toml
 [tool.py-doc-tools.api]
@@ -301,13 +288,9 @@ exclude_files = [
 ]
 ```
 
-For a module such as:
+</details>
 
-```text
-src/my_package/client.py
-```
-
-the generator creates a page containing a `mkdocstrings` directive:
+For a module such as `src/my_package/client.py`, the generator creates a page containing a `mkdocstrings` directive:
 
 ```markdown
 # Client
@@ -315,18 +298,14 @@ the generator creates a page containing a `mkdocstrings` directive:
 ::: my_package.client
 ```
 
-### Folder introductions
-
-When enabled, folders can provide an introduction file:
+**Folder introductions.** When enabled, folders can provide an introduction file:
 
 ```text
 src/my_package/__doc__.md
 src/my_package/subpackage/__doc__.md
 ```
 
-### Module pre/post content
-
-Additional content can be placed around the generated API directive:
+**Module pre/post content.** Additional content can be placed around the generated directive:
 
 ```text
 client.pre.md
@@ -334,13 +313,12 @@ client.py
 client.post.md
 ```
 
----
-
-## Examples documentation
+### Examples documentation
 
 Directory mode generates one page for each detected example directory.
 
-Recommended configuration:
+<details>
+<summary>Recommended configuration</summary>
 
 ```toml
 [tool.py-doc-tools.examples]
@@ -382,6 +360,8 @@ asset_extensions = [
 ]
 ```
 
+</details>
+
 Example layout:
 
 ```text
@@ -404,18 +384,9 @@ The generated page includes:
 - reduced image previews;
 - preserved nested output directories.
 
-Remember to enable `attr_list` in `mkdocs.yml`:
+Remember to enable `attr_list` in `mkdocs.yml` (see [Requirements](#-requirements)).
 
-```yaml
-markdown_extensions:
-  - attr_list
-```
-
----
-
-## Coverage
-
-Enable coverage generation:
+### Coverage
 
 ```toml
 [tool.py-doc-tools]
@@ -433,41 +404,27 @@ nav_enabled = true
 inject_backlinks = true
 ```
 
-Run:
-
 ```bash
 pydocs generate --coverage
 ```
 
 The consuming project must provide `pytest` and `pytest-cov`.
 
----
+### TODO and diagnostics
 
-## TODO and diagnostics
-
-### TODO/FIXME report
+**TODO/FIXME report**
 
 ```toml
 [tool.py-doc-tools.todo]
 output_file = "docs/src/todo.md"
 
-scan_roots = [
-    "src",
-    "tests",
-    "examples",
-]
-
-markers = [
-    "TODO",
-    "FIXME",
-    "BUG",
-    "HACK",
-]
+scan_roots = ["src", "tests", "examples"]
+markers = ["TODO", "FIXME", "BUG", "HACK"]
 
 mode = "sections"
 ```
 
-### Ruff and Zensical diagnostics
+**Ruff and Zensical diagnostics**
 
 ```toml
 [tool.py-doc-tools.diagnostics]
@@ -485,11 +442,7 @@ fail_on_zensical = false
 
 The Zensical diagnostics page records the command that was run, its return code, the number of issues and the raw output.
 
----
-
-## Class diagrams
-
-Enable class-diagram generation:
+### Class diagrams
 
 ```toml
 [tool.py-doc-tools]
@@ -498,47 +451,29 @@ enable_diagrams = true
 [tool.py-doc-tools.diagrams]
 output_file = "docs/src/diagrams/classes.md"
 
-scan_roots = [
-    "src/my_package",
-]
+scan_roots = ["src/my_package"]
 
 include_private = false
 ```
 
 Diagram generation may require optional tools depending on the configured output format.
 
----
-
-## Source tags
+### Source tags
 
 Generated tags can associate TODO or diagnostic entries with source files.
 
-Example configuration:
-
 ```toml
 [tool.py-doc-tools.tags]
-scan_roots = [
-    "src",
-    "tests",
-    "examples",
-]
-
-markers = [
-    "TODO",
-    "FIXME",
-    "BUG",
-    "HACK",
-]
+scan_roots = ["src", "tests", "examples"]
+markers = ["TODO", "FIXME", "BUG", "HACK"]
 
 generated_prefix = "py-doc-tools"
 dry_run = false
 ```
 
-Common commands:
-
 ```bash
-pydocs tags inject
-pydocs tags inject --write
+pydocs tags inject            # preview
+pydocs tags inject --write    # apply
 pydocs tags inject --dry-run
 
 pydocs tags clean
@@ -550,7 +485,7 @@ Tags generated by earlier versions (`MkDocs:*` categories and the legacy `[MKDOC
 
 ---
 
-## Pixi tasks
+## 🧰 Pixi tasks
 
 Example tasks for a consuming project:
 
@@ -565,8 +500,6 @@ docs-tags-inject = "pydocs tags inject --write"
 docs-tags-clean = "pydocs tags clean --write"
 ```
 
-Usage:
-
 ```bash
 pixi run -e dev docs
 pixi run -e dev docs-build
@@ -575,13 +508,14 @@ pixi run -e dev docs-serve
 
 ---
 
-## Migrating from MkDocs-based versions
+## 🔁 Migrating from MkDocs-based versions
 
-This is a breaking change. Before updating, remove the old tags in the consuming project:
-
-```bash
-pydocs tags clean --write
-```
+> [!CAUTION]
+> This is a breaking change. Before updating, remove the old tags in the consuming project:
+>
+> ```bash
+> pydocs tags clean --write
+> ```
 
 Then rename the following items:
 
@@ -599,9 +533,7 @@ Update the navigation entry of the diagnostics page in `mkdocs.yml` accordingly.
 
 ---
 
-## Development
-
-Install the environment:
+## 🛠️ Development
 
 ```bash
 pixi install
@@ -624,7 +556,7 @@ pixi run check
 
 ---
 
-## Repository structure
+## 🗂️ Repository structure
 
 ```text
 py-doc-tools/
@@ -656,7 +588,7 @@ Generated documentation under `docs/build/` should normally be excluded from Git
 
 ---
 
-## Design principles
+## 🎯 Design principles
 
 - **Configuration over hardcoded paths**
 - **Project-independent behavior**
@@ -668,8 +600,6 @@ Generated documentation under `docs/build/` should normally be excluded from Git
 
 ---
 
-## License
+## 📄 License
 
-This project is distributed under the X11 License.
-
-See [`LICENSE`](LICENSE) for details.
+Distributed under the X11 License. See [`LICENSE`](LICENSE) for details.
