@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import ast
 import fnmatch
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -19,6 +20,19 @@ if TYPE_CHECKING:
 
     from py_doc_tools.config.model import ApiConfig, DocToolsConfig
     from py_doc_tools.core.console import Console
+
+
+# Name of the page attached to each folder (section index page).
+# "index.md" is the convention understood by MkDocs Material (navigation.indexes).
+INDEX_PAGE_NAME = "index.md"
+
+# A module called "index.py" would collide with INDEX_PAGE_NAME.
+_RESERVED_MODULE_STEM = "index"
+_RENAMED_RESERVED_MODULE_PAGE = "index_module.md"
+
+# Labels used in generated folder pages.
+_LABEL_SUBFOLDERS = "Sous-dossiers"
+_LABEL_MODULES = "Modules"
 
 
 @dataclass(slots=True)
@@ -94,10 +108,19 @@ def generate_api_docs(cfg: DocToolsConfig, console: Console) -> str:
             ),
         )
 
-    for package in cfg.packages:
-        package_lines = _generate_package(package, ctx)
+    strip_root = _should_strip_root(cfg, api_cfg)
 
-        if package_lines:
+    for package in cfg.packages:
+        package_lines = _generate_package(
+            package,
+            ctx,
+            indent=0 if strip_root else 1,
+        )
+
+        if not package_lines:
+            continue
+
+        if not strip_root:
             nav_lines.append(
                 _folder_line(
                     indent=0,
@@ -105,7 +128,7 @@ def generate_api_docs(cfg: DocToolsConfig, console: Console) -> str:
                     use_emojis=cfg.use_emojis,
                 ),
             )
-            nav_lines.extend(package_lines)
+        nav_lines.extend(package_lines)
 
     if api_cfg.overview_enabled:
         write_text(
@@ -116,7 +139,27 @@ def generate_api_docs(cfg: DocToolsConfig, console: Console) -> str:
     return "\n".join(nav_lines)
 
 
-def _generate_package(package: str, ctx: ApiGenerationContext) -> list[str]:
+def _should_strip_root(cfg: DocToolsConfig, api_cfg: ApiConfig) -> bool:
+    """Tell whether the root package level must be removed from the menu.
+
+    The root level is removed only when there is exactly one package:
+    with several packages, the level is needed to tell them apart.
+    Only the menu is affected, never the generated files or the
+    mkdocstrings directives.
+
+    The option ``strip_single_root_package`` may be added to ``ApiConfig``
+    later; until then the default is True.
+    """
+    enabled = bool(getattr(api_cfg, "strip_single_root_package", True))
+    return enabled and len(cfg.packages) == 1
+
+
+def _generate_package(
+    package: str,
+    ctx: ApiGenerationContext,
+    *,
+    indent: int,
+) -> list[str]:
     src_root = ctx.cfg.project_root / package
     dst_root = ctx.api_cfg.output_dir / package
 
@@ -129,7 +172,7 @@ def _generate_package(package: str, ctx: ApiGenerationContext) -> list[str]:
     return _walk_package(
         src=src_root,
         dst=dst_root,
-        indent=1,
+        indent=indent,
         ctx=ctx,
     )
 
@@ -144,15 +187,26 @@ def _walk_package(
     ensure_dir(dst)
     lines: list[str] = []
 
+    py_files = _iter_python_files(src, ctx.api_cfg)
+    subdirs = _iter_subdirs(src, ctx.api_cfg)
+
+    # The folder page must be the FIRST child of the section,
+    # this is what makes the folder clickable (navigation.indexes).
     if ctx.api_cfg.folder_intro_enabled:
-        intro_line = _generate_folder_intro(src=src, dst=dst, ctx=ctx)
+        intro_line = _generate_folder_intro(
+            src=src,
+            dst=dst,
+            ctx=ctx,
+            py_files=py_files,
+            subdirs=subdirs,
+        )
         lines.append(_indent_line(intro_line, indent))
 
-    for py_file in _iter_python_files(src, ctx.api_cfg):
+    for py_file in py_files:
         module_line = _generate_module_page(py_file=py_file, dst=dst, ctx=ctx)
         lines.append(_indent_line(module_line, indent))
 
-    for subdir in _iter_subdirs(src, ctx.api_cfg):
+    for subdir in subdirs:
         sub_lines = _walk_package(
             src=subdir,
             dst=dst / subdir.name,
@@ -178,30 +232,51 @@ def _generate_folder_intro(
     src: Path,
     dst: Path,
     ctx: ApiGenerationContext,
+    py_files: list[Path],
+    subdirs: list[Path],
 ) -> str:
+    """Write the index page of a folder and return its nav line."""
     intro_src = src / ctx.api_cfg.folder_intro_filename
-    intro_dst = dst / f"{src.name}.md"
+    intro_dst = dst / INDEX_PAGE_NAME
 
-    content_parts = [f"# Intro {src.name}", ""]
+    parts: list[str] = [f"# {human_title(src.name)}", ""]
 
     if intro_src.exists():
-        content_parts.append(intro_src.read_text(encoding="utf-8").strip())
+        parts.extend([intro_src.read_text(encoding="utf-8").strip(), ""])
     else:
-        content_parts.append(
-            f"No description provided. Add `{ctx.api_cfg.folder_intro_filename}`.",
+        parts.extend(
+            [
+                f"No description provided. Add `{ctx.api_cfg.folder_intro_filename}`.",
+                "",
+            ],
         )
 
-    write_text(intro_dst, "\n".join(content_parts) + "\n")
+    if subdirs:
+        parts.extend([f"## {_LABEL_SUBFOLDERS}", ""])
+        parts.extend(
+            f"- [{human_title(subdir.name)}]({subdir.name}/{INDEX_PAGE_NAME})"
+            for subdir in subdirs
+        )
+        parts.append("")
+
+    if py_files:
+        parts.extend([f"## {_LABEL_MODULES}", ""])
+        for py_file in py_files:
+            entry = (
+                f"- [{human_title(py_file.stem)}]({_module_page_name(py_file.stem)})"
+            )
+            summary = _first_doc_line(py_file)
+            if summary:
+                entry += f" — {summary}"
+            parts.append(entry)
+        parts.append("")
+
+    write_text(intro_dst, "\n".join(parts))
 
     rel = _relative_to_docs_src(intro_dst, ctx.cfg)
 
-    return _nav_line(
-        indent=0,
-        label=f"Intro {src.name}",
-        rel_path=rel,
-        use_emojis=ctx.cfg.use_emojis,
-        kind="intro",
-    )
+    # Bare path (no label): the page title comes from its "# Title".
+    return f"- {rel}"
 
 
 def _generate_module_page(
@@ -213,7 +288,7 @@ def _generate_module_page(
     module_name = py_file.stem
     module_path = _module_path(py_file, ctx.cfg.project_root)
     title = human_title(module_name)
-    dst_md = dst / f"{module_name}.md"
+    dst_md = dst / _module_page_name(module_name)
 
     content = _render_module_page(
         py_file=py_file,
@@ -225,7 +300,11 @@ def _generate_module_page(
     write_text(dst_md, content)
 
     rel = _relative_to_docs_src(dst_md, ctx.cfg)
-    ctx.overview_lines.append(f"- [{title}]({rel})")
+
+    # The overview page lives in api_cfg.output_dir, so its links
+    # must be relative to that directory (fixes the api/api/... links).
+    overview_rel = dst_md.relative_to(ctx.api_cfg.output_dir).as_posix()
+    ctx.overview_lines.append(f"- [{title}]({overview_rel})")
     ctx.console.debug(f"Generated {module_path} -> {rel}")
 
     return _nav_line(
@@ -258,6 +337,27 @@ def _render_module_page(
         parts.extend([post.read_text(encoding="utf-8").strip(), ""])
 
     return "\n".join(parts)
+
+
+def _module_page_name(stem: str) -> str:
+    """Return the Markdown file name of a module page."""
+    if stem == _RESERVED_MODULE_STEM:
+        return _RENAMED_RESERVED_MODULE_PAGE
+    return f"{stem}.md"
+
+
+def _first_doc_line(py_file: Path) -> str:
+    """Return the first line of a module docstring, or an empty string."""
+    try:
+        tree = ast.parse(py_file.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, UnicodeDecodeError, ValueError):
+        return ""
+
+    doc = ast.get_docstring(tree)
+    if not doc:
+        return ""
+
+    return doc.strip().splitlines()[0].strip()
 
 
 def _iter_python_files(src: Path, api_cfg: ApiConfig) -> list[Path]:
@@ -321,7 +421,6 @@ def _nav_line(
     if use_emojis:
         icon = {
             "overview": "🗺️ ",
-            "intro": "📖 ",
             "file": "📄 ",
         }.get(kind, "")
 

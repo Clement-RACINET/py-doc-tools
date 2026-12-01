@@ -370,15 +370,17 @@ def test_generate_examples_docs_directory_mode_copies_inputs_outputs(
     )
     expected_preview = "".join(
         [
-            '<img src="',
-            "../../assets/trajectory/ik/demo/outputs/images/result.png",
-            '"',
+            "![images/result.png]",
+            "(../../assets/trajectory/ik/demo/outputs/images/result.png)",
+            "{",
         ],
     )
 
     assert expected_input_link in content
     assert expected_output_link in content
     assert expected_preview in content
+    # The preview size comes from the configured preview_max_width_px.
+    assert f"max-width:{PREVIEW_MAX_WIDTH}px" in content
 
 
 def test_generate_examples_docs_directory_mode_generates_overview_tree(
