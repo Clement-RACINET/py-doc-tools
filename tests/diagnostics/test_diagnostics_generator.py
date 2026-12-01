@@ -350,7 +350,9 @@ def test_generate_diagnostics_docs_only_mkdocs_enabled(
         diagnostics_generator.generate_diagnostics_docs(cfg, Console()) == SUCCESS_CODE
     )
     assert len(calls) == 1
-    assert "mkdocs" in calls[0]
+    assert "build" in calls[0]
+    assert "-f" in calls[0]
+    assert str(tmp_path / "mkdocs.yml") in calls[0]
     assert not diagnostics.ruff_output_file.exists()
     assert diagnostics.mkdocs_output_file.exists()
 

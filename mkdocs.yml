@@ -10,7 +10,7 @@ docs_dir: docs/src
 site_dir: docs/build
 
 theme:
-  name: mkdocs
+  name: material
 
 plugins:
   - search

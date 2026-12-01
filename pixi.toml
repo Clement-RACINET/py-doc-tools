@@ -22,6 +22,7 @@ mkdocstrings-python = "*"
 
 [feature.dev.pypi-dependencies]
 py-structure-tools = { git = "https://gitlab.com/dev-tools-cr/python/py-structure-tools.git", branch = "main" }
+zensical = "*"
 
 [environments]
 default = ["dev"]
@@ -47,8 +48,8 @@ docs-tags-clean = "pydocs tags clean"
 docs-tags-clean-dry = "pydocs tags clean --dry-run"
 docs-tags-clean-write = "pydocs tags clean --write"
 
-docs-build = "mkdocs build"
-docs-build-strict = "mkdocs build --strict"
+docs-build = "zensical build"
+docs-serve = "zensical serve"
 
 pystructure = "pystructure"
 structure = "pystructure tree --root ."

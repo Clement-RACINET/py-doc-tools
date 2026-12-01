@@ -2,14 +2,14 @@
 #
 # SPDX-License-Identifier: X11
 
-"""MkDocs command runners."""
+"""Documentation build and serve runners (Zensical)."""
 
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING
 
 from py_doc_tools.core.subprocesses import run_command
+from py_doc_tools.core.zensical import zensical_command
 
 if TYPE_CHECKING:
     from py_doc_tools.config.model import DocToolsConfig
@@ -22,7 +22,7 @@ def run_mkdocs_build(
     *,
     strict: bool = False,
 ) -> int:
-    """Run ``mkdocs build``.
+    """Run ``zensical build``.
 
     Args:
         cfg: Root tool configuration.
@@ -32,24 +32,26 @@ def run_mkdocs_build(
     Returns:
         Process exit code.
     """
-    cmd = [sys.executable, "-m", "mkdocs", "build"]
+    cmd = [*zensical_command(), "build"]
 
     if strict:
         cmd.append("--strict")
 
-    console.info("Running mkdocs build.")
+    console.info("Running zensical build.")
     proc = run_command(cmd, cwd=cfg.project_root, check=False)
 
     if proc.returncode == 0:
-        console.ok("mkdocs build succeeded.")
+        console.ok("zensical build succeeded.")
     else:
-        console.error("mkdocs build failed.")
+        console.error("zensical build failed.")
 
     return proc.returncode
 
 
 def run_mkdocs_serve(cfg: DocToolsConfig, console: Console) -> int:
-    """Run ``mkdocs serve``.
+    """Run ``zensical serve``.
+
+    Zensical does not support ``--strict`` for ``serve``.
 
     Args:
         cfg: Root tool configuration.
@@ -58,8 +60,8 @@ def run_mkdocs_serve(cfg: DocToolsConfig, console: Console) -> int:
     Returns:
         Process exit code.
     """
-    cmd = [sys.executable, "-m", "mkdocs", "serve"]
+    cmd = [*zensical_command(), "serve"]
 
-    console.info("Running mkdocs serve.")
+    console.info("Running zensical serve.")
     proc = run_command(cmd, cwd=cfg.project_root, check=False)
     return proc.returncode

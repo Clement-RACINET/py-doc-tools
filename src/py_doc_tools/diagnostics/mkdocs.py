@@ -2,25 +2,32 @@
 #
 # SPDX-License-Identifier: X11
 
-"""MkDocs diagnostics collection and parsing."""
+"""Documentation build diagnostics collection and parsing (Zensical)."""
 
 from __future__ import annotations
 
 import re
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from py_doc_tools.core.exceptions import MissingConfigSectionError
 from py_doc_tools.core.subprocesses import run_command
+from py_doc_tools.core.zensical import zensical_command
 from py_doc_tools.issues.model import DiagnosticIssue, IssueSeverity
 
 if TYPE_CHECKING:
     from py_doc_tools.config.model import DocToolsConfig
 
+# Matches Zensical ("Warning: message") and legacy MkDocs ("WARNING  -  message").
 MKDOCS_WARNING_PATTERN = re.compile(
-    r"^(?P<level>WARNING|ERROR)\s+-\s+(?P<message>.*)$",
+    r"^(?P<level>WARNING|ERROR)\s*(?:-|:)\s+(?P<message>.*)$",
+    re.IGNORECASE,
+)
+
+# Lines that end a warning block (summary lines and tracebacks).
+BLOCK_END_PATTERN = re.compile(
+    r"^(?:\d+\s+issues?\s+found|Build\s+(?:started|finished)|Traceback\b)",
     re.IGNORECASE,
 )
 
@@ -31,7 +38,7 @@ PYTHON_PATH_PATTERN = re.compile(
 
 @dataclass(frozen=True, slots=True)
 class MkDocsCollectionResult:
-    """Result of a MkDocs diagnostic collection run."""
+    """Result of a documentation diagnostic collection run."""
 
     issues: list[DiagnosticIssue]
     return_code: int
@@ -40,15 +47,13 @@ class MkDocsCollectionResult:
 
 
 def build_mkdocs_command(cfg: DocToolsConfig) -> list[str]:
-    """Build the MkDocs diagnostics command."""
+    """Build the documentation diagnostics command."""
     if cfg.diagnostics is None:
         msg = "diagnostics"
         raise MissingConfigSectionError(msg)
 
     command = [
-        sys.executable,
-        "-m",
-        "mkdocs",
+        *zensical_command(),
         "build",
         "-f",
         str(cfg.mkdocs_config),
@@ -61,7 +66,7 @@ def build_mkdocs_command(cfg: DocToolsConfig) -> list[str]:
 
 
 def collect_mkdocs_issues(cfg: DocToolsConfig) -> MkDocsCollectionResult:
-    """Run MkDocs and return normalized diagnostic issues."""
+    """Run the documentation build and return normalized diagnostic issues."""
     command = build_mkdocs_command(cfg)
     proc = run_command(
         command,
@@ -86,7 +91,7 @@ def parse_mkdocs_output(
     *,
     project_root: Path,
 ) -> list[DiagnosticIssue]:
-    """Parse MkDocs output into normalized diagnostic issues."""
+    """Parse build output into normalized diagnostic issues."""
     warnings = _extract_warning_blocks(output)
     issues: list[DiagnosticIssue] = []
 
@@ -100,10 +105,11 @@ def parse_mkdocs_output(
 
 
 def _extract_warning_blocks(output: str) -> list[str]:
-    """Extract warning/error blocks from MkDocs output.
+    """Extract warning/error blocks from build output.
 
-    MkDocs and mkdocstrings may emit continuation lines after the initial
-    WARNING/ERROR line. This keeps those continuation lines attached.
+    The build tool may emit continuation lines after the initial
+    warning/error line (source excerpts, plugin details). This keeps those
+    continuation lines attached, and stops at summary lines or tracebacks.
     """
     blocks: list[str] = []
     current: list[str] = []
@@ -113,6 +119,12 @@ def _extract_warning_blocks(output: str) -> list[str]:
             if current:
                 blocks.append("\n".join(current).strip())
             current = [line]
+            continue
+
+        if BLOCK_END_PATTERN.match(line.strip()):
+            if current:
+                blocks.append("\n".join(current).strip())
+            current = []
             continue
 
         if current and line.strip():
