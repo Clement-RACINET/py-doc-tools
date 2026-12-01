@@ -45,6 +45,20 @@ def _base_config(
     )
 
 
+def _write_classes(
+    path: Path,
+    names: list[str],
+    bases: dict[str, str] | None = None,
+) -> None:
+    """Write a module defining the given classes."""
+    bases = bases or {}
+    lines: list[str] = []
+    for name in names:
+        parent = f"({bases[name]})" if name in bases else ""
+        lines.append(f"class {name}{parent}:\n    pass\n")
+    _ = path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def test_generate_class_diagram_docs(tmp_path: Path) -> None:
     """Diagram generator extracts classes and inheritance."""
     src = tmp_path / "src"
@@ -109,7 +123,7 @@ def test_generate_class_diagram_docs_include_private(tmp_path: Path) -> None:
     code = generate_class_diagram_docs(cfg, Console())
 
     assert code == 0
-    assert "class _Private" in output.read_text(encoding="utf-8")
+    assert "`_Private`" in output.read_text(encoding="utf-8")
 
 
 def test_generate_class_diagram_docs_skips_invalid_and_excluded(
@@ -176,7 +190,7 @@ def test_generate_class_diagram_docs_keeps_non_excluded_nested_file(
     code = generate_class_diagram_docs(cfg, Console())
 
     assert code == 0
-    assert "class NestedModel" in output.read_text(encoding="utf-8")
+    assert "`NestedModel`" in output.read_text(encoding="utf-8")
 
 
 def test_generate_class_diagram_docs_missing_roots(tmp_path: Path) -> None:
@@ -229,8 +243,8 @@ def test_generate_class_diagram_docs_multiple_roots(tmp_path: Path) -> None:
     assert code == 0
     content = output.read_text(encoding="utf-8")
     assert "# Multiple roots" in content
-    assert "class Alpha" in content
-    assert "class Beta" in content
+    assert "`Alpha`" in content
+    assert "`Beta`" in content
 
 
 def test_generate_class_diagram_docs_handles_nested_inheritance(
@@ -340,7 +354,8 @@ class UnsupportedChild(42):
 
     assert "class AttributeChild" in content
     assert "class SubscriptChild" in content
-    assert "class UnsupportedChild" in content
+    # No usable base: the class has no link, so it is listed, not drawn.
+    assert "`UnsupportedChild`" in content
 
     assert "ExternalBase <|-- AttributeChild" in content
     assert "list <|-- SubscriptChild" in content
@@ -355,25 +370,22 @@ def test_generate_class_diagram_docs_missing_config(tmp_path: Path) -> None:
         _ = generate_class_diagram_docs(cfg, Console())
 
 
-def _write_classes(
-    path: Path, names: list[str], bases: dict[str, str] | None = None
-) -> None:
-    """Write a module defining the given classes."""
-    bases = bases or {}
-    lines: list[str] = []
-    for name in names:
-        parent = f"({bases[name]})" if name in bases else ""
-        lines.append(f"class {name}{parent}:\n    pass\n")
-    _ = path.write_text("\n".join(lines), encoding="utf-8")
-
-
 def test_generate_class_diagram_docs_splits_big_projects(tmp_path: Path) -> None:
     """Folders are split into sub-pages when there are too many classes."""
     src = tmp_path / "src"
     (src / "a").mkdir(parents=True)
     (src / "b").mkdir()
-    _write_classes(src / "a" / "m.py", [f"A{i}" for i in range(25)])
-    _write_classes(src / "b" / "m.py", [f"B{i}" for i in range(25)])
+    # Every class inherits from the first one, so a diagram is drawn.
+    _write_classes(
+        src / "a" / "m.py",
+        [f"A{i}" for i in range(25)],
+        bases={f"A{i}": "A0" for i in range(1, 25)},
+    )
+    _write_classes(
+        src / "b" / "m.py",
+        [f"B{i}" for i in range(25)],
+        bases={f"B{i}": "B0" for i in range(1, 25)},
+    )
 
     output = tmp_path / "docs" / "classes.md"
     cfg = _base_config(
@@ -446,8 +458,8 @@ def test_generate_class_diagram_docs_keeps_same_name_classes_apart(
     assert generate_class_diagram_docs(cfg, Console()) == 0
 
     content = output.read_text(encoding="utf-8")
-    assert 'class a_Dup["Dup (a)"]' in content
-    assert 'class b_Dup["Dup (b)"]' in content
+    assert "`a` : `Dup`" in content
+    assert "`b` : `Dup`" in content
 
 
 def test_generate_class_diagram_docs_ignores_generic_bases(tmp_path: Path) -> None:
@@ -468,6 +480,7 @@ def test_generate_class_diagram_docs_ignores_generic_bases(tmp_path: Path) -> No
     assert "ABC" not in content
     assert "Enum <|-- Y" in content
 
+
 def test_generate_class_diagram_docs_writes_viewer_assets(tmp_path: Path) -> None:
     """The zoom/scroll viewer files are written next to the sub-pages."""
     src = tmp_path / "src"
@@ -485,3 +498,59 @@ def test_generate_class_diagram_docs_writes_viewer_assets(tmp_path: Path) -> Non
     assets = tmp_path / "docs" / "classes" / "assets"
     assert (assets / "diagram-viewer.css").exists()
     assert (assets / "diagram-viewer.js").exists()
+
+
+def test_generate_class_diagram_docs_lists_isolated_classes(tmp_path: Path) -> None:
+    """Classes without inheritance link are listed, not drawn."""
+    src = tmp_path / "src"
+    src.mkdir()
+    _write_classes(
+        src / "m.py",
+        ["Alone", "Parent", "Child"],
+        bases={"Child": "Parent"},
+    )
+
+    output = tmp_path / "docs" / "classes.md"
+    cfg = _base_config(
+        tmp_path,
+        _make_diagrams_config(output_file=output, scan_roots=[src]),
+    )
+
+    assert generate_class_diagram_docs(cfg, Console()) == 0
+
+    content = output.read_text(encoding="utf-8")
+    assert "direction LR" in content
+    assert "Parent <|-- Child" in content
+    assert "class Alone" not in content
+    assert "`Alone`" in content
+
+
+def test_generate_class_diagram_docs_writes_nav(tmp_path: Path) -> None:
+    """The navigation is written between the markers of mkdocs.yml."""
+    src = tmp_path / "src"
+    (src / "a").mkdir(parents=True)
+    (src / "b").mkdir()
+    _write_classes(src / "a" / "m.py", [f"A{i}" for i in range(25)])
+    _write_classes(src / "b" / "m.py", [f"B{i}" for i in range(25)])
+
+    marker_start = "      # --- AUTOGEN_DIAGRAMS_START ---"
+    marker_end = "      # --- AUTOGEN_DIAGRAMS_END ---"
+    mkdocs = tmp_path / "mkdocs.yml"
+    _ = mkdocs.write_text(
+        "\n".join(["nav:", "  - Classes:", marker_start, marker_end, ""]),
+        encoding="utf-8",
+    )
+
+    output = tmp_path / "docs" / "classes.md"
+    cfg = _base_config(
+        tmp_path,
+        _make_diagrams_config(output_file=output, scan_roots=[src]),
+    )
+
+    assert generate_class_diagram_docs(cfg, Console()) == 0
+
+    content = mkdocs.read_text(encoding="utf-8")
+    assert "classes.md" in content
+    assert "classes/a/index.md" in content
+    assert "classes/b/index.md" in content
+    assert "AUTOGEN_DIAGRAMS_START" in content
