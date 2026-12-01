@@ -467,3 +467,21 @@ def test_generate_class_diagram_docs_ignores_generic_bases(tmp_path: Path) -> No
     content = output.read_text(encoding="utf-8")
     assert "ABC" not in content
     assert "Enum <|-- Y" in content
+
+def test_generate_class_diagram_docs_writes_viewer_assets(tmp_path: Path) -> None:
+    """The zoom/scroll viewer files are written next to the sub-pages."""
+    src = tmp_path / "src"
+    src.mkdir()
+    _write_classes(src / "m.py", ["A"])
+
+    output = tmp_path / "docs" / "classes.md"
+    cfg = _base_config(
+        tmp_path,
+        _make_diagrams_config(output_file=output, scan_roots=[src]),
+    )
+
+    assert generate_class_diagram_docs(cfg, Console()) == 0
+
+    assets = tmp_path / "docs" / "classes" / "assets"
+    assert (assets / "diagram-viewer.css").exists()
+    assert (assets / "diagram-viewer.js").exists()

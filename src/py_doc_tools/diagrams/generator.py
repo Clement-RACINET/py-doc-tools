@@ -12,6 +12,9 @@ folder structure of the scanned packages:
 * a bigger folder gets an index page linking to its sub-folders, plus a
   diagram of the classes it directly contains;
 * the root page (``output_file``) can also show a global diagram.
+
+Two static files (CSS and JavaScript) are also written next to the pages.
+They add a scrollable and zoomable frame around every Mermaid diagram.
 """
 
 from __future__ import annotations
@@ -34,10 +37,17 @@ if TYPE_CHECKING:
     from py_doc_tools.core.console import Console
 
 
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+
 # Defaults used when the options are not (yet) present in the configuration.
 DEFAULT_MAX_CLASSES_PER_DIAGRAM = 40
 DEFAULT_GLOBAL_DIAGRAM = True
 DEFAULT_SHOW_EXTERNAL_BASES = True
+
+# Base classes that are never drawn: they would create one central node
+# linked to dozens of classes and make every diagram unreadable.
 DEFAULT_IGNORED_BASES = (
     "object",
     "ABC",
@@ -47,7 +57,12 @@ DEFAULT_IGNORED_BASES = (
     "TypedDict",
 )
 
+# Name of the page generated for each folder.
 INDEX_PAGE_NAME = "index.md"
+
+# Viewer files shipped with the package (zoom and scroll frame).
+ASSETS_DIR = Path(__file__).parent / "assets"
+VIEWER_FILES = ("diagram-viewer.css", "diagram-viewer.js")
 
 # Labels written in the generated pages.
 _LABEL_SUBFOLDERS = "Sous-dossiers"
@@ -57,10 +72,19 @@ _LABEL_GLOBAL = "Diagramme global"
 _LABEL_BACK = "← Retour à"
 _LABEL_NO_CLASS = "Aucune classe trouvée."
 
-_EXTERNAL_STYLE = (
-    "    classDef external fill:#eeeeee,stroke:#999999,"
-    "stroke-dasharray:4 4,color:#555555"
+# Mermaid style applied to classes defined outside the diagram
+# (grey, dashed border). Built with join() to avoid implicit concatenation.
+_EXTERNAL_STYLE = "".join(
+    [
+        "    classDef external fill:#eeeeee,stroke:#999999,",
+        "stroke-dasharray:4 4,color:#555555",
+    ],
 )
+
+
+# ---------------------------------------------------------------------------
+# Data structures
+# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,9 +115,11 @@ class _Folder:
     children: dict[str, _Folder] = field(default_factory=dict)
 
     def total(self) -> int:
+        """Return the number of classes in this folder and its sub-folders."""
         return len(self.own) + sum(c.total() for c in self.children.values())
 
     def all_classes(self) -> list[ClassInfo]:
+        """Return every class of the subtree, sub-folders sorted by name."""
         result = list(self.own)
         for name in sorted(self.children):
             result.extend(self.children[name].all_classes())
@@ -105,14 +131,15 @@ class _Context:
     """Settings and shared state used while building the pages."""
 
     title: str
-    out_file: Path
-    base_dir: Path
+    out_file: Path  # root page, e.g. docs/src/diagrams/classes.md
+    base_dir: Path  # folder of the sub-pages, e.g. docs/src/diagrams/classes
     max_classes: int
     global_diagram: bool
     show_external: bool
     ignored_bases: frozenset[str]
     by_name: dict[str, list[ClassInfo]]
     name_counts: Counter[str]
+    # Pages are collected here, then written all at once at the end.
     pages: dict[Path, str] = field(default_factory=dict)
 
 
@@ -141,31 +168,51 @@ def generate_class_diagram_docs(
     classes = _unique_classes(_collect_classes(cfg))
     ctx = _make_context(cfg, classes)
 
+    # Remove the sub-pages of a previous run (stale pages would stay otherwise).
     if ctx.base_dir.exists():
         shutil.rmtree(ctx.base_dir)
 
+    # Build every page in memory, then write them.
     _emit_folder(ctx, _build_tree(classes), parent=None)
+    _add_viewer_assets(ctx)
 
     for page_path, content in ctx.pages.items():
         page_path.parent.mkdir(parents=True, exist_ok=True)
         _ = page_path.write_text(content, encoding="utf-8")
 
     console.ok(
-        f"Class diagram generated: {ctx.out_file} ({len(ctx.pages)} page(s))",
+        f"Class diagram generated: {ctx.out_file} ({len(ctx.pages)} file(s))",
     )
+
+    # Tell the user which files mkdocs.yml must reference.
+    assets = Path(os.path.relpath(ctx.base_dir / "assets", cfg.docs_src_dir))
+    console.ok("Viewer files to declare in mkdocs.yml:")
+    console.ok(f"  extra_css: {(assets / VIEWER_FILES[0]).as_posix()}")
+    console.ok(f"  extra_javascript: {(assets / VIEWER_FILES[1]).as_posix()}")
     return 0
 
 
+def _add_viewer_assets(ctx: _Context) -> None:
+    """Add the zoom/scroll viewer files to the pages to write."""
+    for name in VIEWER_FILES:
+        target = ctx.base_dir / "assets" / name
+        ctx.pages[target] = (ASSETS_DIR / name).read_text(encoding="utf-8")
+
+
 def _make_context(cfg: DocToolsConfig, classes: list[ClassInfo]) -> _Context:
+    """Build the shared context from the configuration and the classes."""
     diagrams = cfg.diagrams
     if diagrams is None:
         msg = "diagrams"
         raise MissingConfigSectionError(msg)
 
+    # Index classes by name to resolve base classes later.
     by_name: dict[str, list[ClassInfo]] = {}
     for class_info in classes:
         by_name.setdefault(class_info.name, []).append(class_info)
 
+    # The options below are read with getattr(): they are not yet part of the
+    # configuration model, so the defaults apply.
     max_classes = int(
         getattr(diagrams, "max_classes_per_diagram", DEFAULT_MAX_CLASSES_PER_DIAGRAM),
     )
@@ -195,6 +242,7 @@ def _make_context(cfg: DocToolsConfig, classes: list[ClassInfo]) -> _Context:
 
 
 def _collect_classes(cfg: DocToolsConfig) -> list[ClassInfo]:
+    """Scan every configured root and return the classes found."""
     if cfg.diagrams is None:
         msg = "diagrams"
         raise MissingConfigSectionError(msg)
@@ -245,11 +293,13 @@ def _extract_classes(
     include_private: bool,
     prefix: str = "",
 ) -> list[ClassInfo]:
+    """Parse one file and return its classes (empty if it cannot be parsed)."""
     try:
         tree = ast.parse(file_path.read_text(encoding="utf-8"))
     except (SyntaxError, UnicodeDecodeError):
         return []
 
+    # Module path, e.g. "ik.solver.dls" (prefixed by the root name if needed).
     parts = file_path.relative_to(root).with_suffix("").parts
     module = ".".join((prefix, *parts) if prefix else parts)
     classes: list[ClassInfo] = []
@@ -273,6 +323,7 @@ def _extract_classes(
 
 
 def _base_name(node: ast.expr) -> str:
+    """Return the dotted name of a base class expression ("" if unsupported)."""
     if isinstance(node, ast.Name):
         return node.id
 
@@ -282,6 +333,7 @@ def _base_name(node: ast.expr) -> str:
             return f"{parent}.{node.attr}"
         return node.attr
 
+    # Generic base such as list[int]: keep only "list".
     if isinstance(node, ast.Subscript):
         return _base_name(node.value)
 
@@ -294,6 +346,7 @@ def _base_name(node: ast.expr) -> str:
 
 
 def _build_tree(classes: list[ClassInfo]) -> _Folder:
+    """Group the classes into a tree that mirrors the folder structure."""
     root = _Folder(path=())
     for class_info in classes:
         node = root
@@ -308,6 +361,7 @@ def _build_tree(classes: list[ClassInfo]) -> _Folder:
 
 
 def _folder_page_path(ctx: _Context, folder_path: tuple[str, ...]) -> Path:
+    """Return the page of a folder (the root folder uses ``out_file``)."""
     if not folder_path:
         return ctx.out_file
     return ctx.base_dir.joinpath(*folder_path) / INDEX_PAGE_NAME
@@ -318,19 +372,23 @@ def _module_page_path(
     folder_path: tuple[str, ...],
     stem: str,
 ) -> Path:
+    """Return the page of one module (used when a folder is still too big)."""
     # The "module_" prefix can never collide with "index.md".
     return ctx.base_dir.joinpath(*folder_path) / f"module_{stem}.md"
 
 
 def _link(from_page: Path, to_page: Path) -> str:
+    """Return the relative Markdown link between two generated pages."""
     return Path(os.path.relpath(to_page, from_page.parent)).as_posix()
 
 
 def _count_label(count: int) -> str:
+    """Return "1 classe" or "N classes"."""
     return f"{count} classe" if count == 1 else f"{count} classes"
 
 
 def _back_link(page: Path, parent: tuple[Path, str] | None) -> list[str]:
+    """Return the "back to parent" line (nothing for the root page)."""
     if parent is None:
         return []
     parent_path, parent_title = parent
@@ -343,6 +401,7 @@ def _emit_folder(
     *,
     parent: tuple[Path, str] | None,
 ) -> None:
+    """Build the page of a folder, and recursively those of its sub-folders."""
     page = _folder_page_path(ctx, folder.path)
     is_root = not folder.path
     title = ctx.title if is_root else human_title(folder.path[-1])
@@ -351,6 +410,7 @@ def _emit_folder(
     lines: list[str] = [f"# {title}", ""]
     lines.extend(_back_link(page, parent))
 
+    # Nothing to draw.
     if total == 0:
         lines.extend([_LABEL_NO_CLASS, ""])
         ctx.pages[page] = "\n".join(lines)
@@ -364,6 +424,7 @@ def _emit_folder(
         ctx.pages[page] = "\n".join(lines)
         return
 
+    # Too big: list the sub-folders, each one gets its own page.
     if folder.children:
         lines.extend([f"## {_LABEL_SUBFOLDERS}", ""])
         for name in sorted(folder.children):
@@ -376,20 +437,17 @@ def _emit_folder(
             lines.append(f"- [{label}]({href}) — {count}")
         lines.append("")
 
+    # Classes defined directly in this folder.
     if folder.own:
         if len(folder.own) <= ctx.max_classes:
             lines.extend(_diagram_section(ctx, folder.own, heading=_LABEL_OWN))
         else:
             lines.extend(_emit_module_pages(ctx, folder, page, title))
 
+    # The global diagram is only shown on the root page.
     if is_root and ctx.global_diagram:
         lines.extend(
-            _diagram_section(
-                ctx,
-                folder.all_classes(),
-                heading=_LABEL_GLOBAL,
-                wide=True,
-            ),
+            _diagram_section(ctx, folder.all_classes(), heading=_LABEL_GLOBAL),
         )
 
     ctx.pages[page] = "\n".join(lines)
@@ -401,7 +459,11 @@ def _emit_module_pages(
     page: Path,
     title: str,
 ) -> list[str]:
-    """Write one page per module when a folder has too many classes."""
+    """Write one page per module when a folder has too many classes.
+
+    Returns:
+        The Markdown lines listing the module pages, for the folder page.
+    """
     by_module: dict[str, list[ClassInfo]] = {}
     for class_info in folder.own:
         by_module.setdefault(class_info.module, []).append(class_info)
@@ -437,30 +499,27 @@ def _diagram_section(
     classes: list[ClassInfo],
     *,
     heading: str | None,
-    wide: bool = False,
 ) -> list[str]:
+    """Return an optional heading followed by one Mermaid code block."""
     lines: list[str] = []
 
     if heading:
         lines.extend([f"## {heading}", ""])
 
     lines.append("```mermaid")
-
-    if wide:
-        # Do not shrink big diagrams to the page width.
-        lines.extend(["---", "config:", "  class:", "    useMaxWidth: false", "---"])
-
     lines.extend(_mermaid_body(ctx, classes))
     lines.extend(["```", ""])
     return lines
 
 
 def _mermaid_body(ctx: _Context, classes: list[ClassInfo]) -> list[str]:
+    """Return the Mermaid source of a class diagram."""
     in_group = {class_info.key for class_info in classes}
     lines: list[str] = ["classDiagram"]
     lines.extend(f"    {_declare(ctx, class_info)}" for class_info in classes)
 
     edges: list[str] = []
+    # Parents drawn in the diagram but defined elsewhere: id -> declaration.
     externals: dict[str, str] = {}
 
     for class_info in classes:
@@ -473,8 +532,10 @@ def _mermaid_body(ctx: _Context, classes: list[ClassInfo]) -> list[str]:
             target = _resolve(ctx, base, class_info)
 
             if target is not None:
+                # Parent defined in the project.
                 parent = _node_id(ctx, target)
                 if target.key not in in_group:
+                    # ...but in another folder: draw it as an external node.
                     if not ctx.show_external:
                         continue
                     _ = externals.setdefault(
@@ -482,6 +543,7 @@ def _mermaid_body(ctx: _Context, classes: list[ClassInfo]) -> list[str]:
                         _declare(ctx, target, external=True),
                     )
             else:
+                # Parent from a library (Enum, Exception, Module...).
                 if base.rsplit(".", 1)[-1] in ctx.ignored_bases:
                     continue
                 if not ctx.show_external:
@@ -496,6 +558,7 @@ def _mermaid_body(ctx: _Context, classes: list[ClassInfo]) -> list[str]:
     lines.extend(f"    {declaration}" for declaration in externals.values())
     lines.extend(edges)
 
+    # Grey dashed style for every external node.
     if externals:
         lines.append(_EXTERNAL_STYLE)
         lines.append(f'    cssClass "{",".join(externals)}" external')
@@ -509,6 +572,11 @@ def _declare(
     *,
     external: bool = False,
 ) -> str:
+    """Return the Mermaid declaration of a class.
+
+    A label with the module is added for external nodes and for names that
+    exist several times in the project.
+    """
     node_id = _node_id(ctx, class_info)
     if external or ctx.name_counts[class_info.name] > 1:
         return f'class {node_id}["{class_info.name} ({class_info.module})"]'
@@ -516,6 +584,7 @@ def _declare(
 
 
 def _node_id(ctx: _Context, class_info: ClassInfo) -> str:
+    """Return a Mermaid-safe node id, unique even for duplicated names."""
     if ctx.name_counts[class_info.name] == 1:
         return _sanitize(class_info.name)
     return _sanitize(f"{class_info.module}.{class_info.name}")
@@ -526,6 +595,7 @@ def _library_node(ctx: _Context, base: str) -> tuple[str, str]:
     last = base.rsplit(".", 1)[-1]
     node_id = _sanitize(last)
 
+    # Avoid a collision with a project class that has the same name.
     if last in ctx.by_name:
         node_id = f"ext_{_sanitize(base)}"
 
@@ -548,6 +618,7 @@ def _resolve(
     last = base.rsplit(".", 1)[-1]
     candidates = [c for c in ctx.by_name.get(last, []) if c.key != source.key]
 
+    # For "pkg.Name", keep the candidates located in a module named "pkg".
     if "." in base:
         qualifier = base.rsplit(".", 1)[0].rsplit(".", 1)[-1]
         candidates = [c for c in candidates if qualifier in c.module.split(".")]
@@ -562,6 +633,7 @@ def _resolve(
 
 
 def _common_prefix_length(first: str, second: str) -> int:
+    """Return how many leading module parts two dotted paths share."""
     count = 0
     for left, right in zip(first.split("."), second.split("."), strict=False):
         if left != right:
@@ -571,6 +643,7 @@ def _common_prefix_length(first: str, second: str) -> int:
 
 
 def _sanitize(name: str) -> str:
+    """Replace every character not allowed in a Mermaid id by "_"."""
     return re.sub(r"[^0-9A-Za-z_]", "_", name)
 
 
@@ -586,6 +659,7 @@ def _should_skip(
     exclude_dirs: list[str],
     exclude_files: list[str],
 ) -> bool:
+    """Return whether a file is excluded by the directory or file patterns."""
     relative_parts = file_path.relative_to(root).parts
 
     if any(part in exclude_dirs for part in relative_parts[:-1]):

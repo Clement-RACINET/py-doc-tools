@@ -1,50 +1,5 @@
 py-doc-tools
 ├── docs
-│   ├── build
-│   │   ├── assets
-│   │   │   └── _mkdocstrings.css
-│   │   ├── css
-│   │   │   ├── base.css
-│   │   │   ├── bootstrap.min.css
-│   │   │   ├── bootstrap.min.css.map
-│   │   │   ├── brands.min.css
-│   │   │   ├── fontawesome.min.css
-│   │   │   ├── solid.min.css
-│   │   │   └── v4-font-face.min.css
-│   │   ├── diagnostics
-│   │   │   ├── mkdocs
-│   │   │   │   └── index.html
-│   │   │   └── ruff
-│   │   │       └── index.html
-│   │   ├── img
-│   │   │   ├── favicon.ico
-│   │   │   └── grid.png
-│   │   ├── js
-│   │   │   ├── base.js
-│   │   │   ├── bootstrap.bundle.min.js
-│   │   │   ├── bootstrap.bundle.min.js.map
-│   │   │   └── darkmode.js
-│   │   ├── search
-│   │   │   ├── lunr.js
-│   │   │   ├── main.js
-│   │   │   ├── search_index.json
-│   │   │   └── worker.js
-│   │   ├── todo
-│   │   │   └── index.html
-│   │   ├── webfonts
-│   │   │   ├── fa-brands-400.ttf
-│   │   │   ├── fa-brands-400.woff2
-│   │   │   ├── fa-regular-400.ttf
-│   │   │   ├── fa-regular-400.woff2
-│   │   │   ├── fa-solid-900.ttf
-│   │   │   ├── fa-solid-900.woff2
-│   │   │   ├── fa-v4compatibility.ttf
-│   │   │   └── fa-v4compatibility.woff2
-│   │   ├── 404.html
-│   │   ├── index.html
-│   │   ├── objects.inv
-│   │   ├── sitemap.xml
-│   │   └── sitemap.xml.gz
 │   └── src
 │       ├── diagnostics
 │       │   ├── mkdocs.md
@@ -81,6 +36,9 @@ py-doc-tools
 │       │   ├── mkdocs.py
 │       │   └── ruff.py
 │       ├── diagrams
+│       │   ├── assets
+│       │   │   ├── diagram-viewer.css
+│       │   │   └── diagram-viewer.js
 │       │   ├── __init__.py
 │       │   └── generator.py
 │       ├── examples
@@ -165,13 +123,13 @@ py-doc-tools
 │   │   ├── __init__.py
 │   │   └── test_todo_generator.py
 │   └── __init__.py
-├── annotate_missing_copyright.py
+├── utils
+│   └── annotate_missing_copyright.py
 ├── LICENSE
 ├── mkdocs.yml
 ├── pixi.lock
 ├── pixi.toml
 ├── pyproject.toml
 ├── README.md
-├── result.txt
 ├── reuse.toml
 └── structure_repo.txt
