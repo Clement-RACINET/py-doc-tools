@@ -16,7 +16,6 @@ pytest-cov = "*"
 reuse = "*"
 ruff = "*"
 mypy = "*"
-mkdocs = "*"
 mkdocstrings = "*"
 mkdocstrings-python = "*"
 
