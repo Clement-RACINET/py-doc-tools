@@ -159,6 +159,9 @@ class DiagramsConfig:
     exclude_dirs: list[str] = field(default_factory=list)
     exclude_files: list[str] = field(default_factory=list)
     include_private: bool = False
+    max_classes_per_diagram: int = 40
+    global_diagram: bool = True
+    show_external_bases: bool = True
 
 
 @dataclass(frozen=True, slots=True)

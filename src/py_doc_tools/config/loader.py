@@ -470,6 +470,9 @@ def _build_diagrams_config(root: Path, table: TomlTable) -> DiagramsConfig:
         exclude_dirs=_string_list(table, "exclude_dirs", DEFAULT_EXCLUDE_DIRS),
         exclude_files=_string_list(table, "exclude_files", []),
         include_private=_bool(table, "include_private", default=False),
+        max_classes_per_diagram=_int(table, "max_classes_per_diagram", 40),
+        global_diagram=_bool(table, "global_diagram", default=True),
+        show_external_bases=_bool(table, "show_external_bases", default=True),
     )
 
 
